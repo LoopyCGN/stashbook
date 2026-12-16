@@ -1,0 +1,43 @@
+.masthead { justify-content: space-between; }
+.profiles { max-width: 570px; padding-top: 28px; }
+.profiles.locked { max-width: 430px; padding-top: clamp(18px, 8vh, 105px); }
+.profiles > a { color: var(--green); font-size: 14px; text-underline-offset: 3px; }
+.profiles h1 { margin: 12px 0 24px; font-size: clamp(31px, 5vw, 42px); overflow-wrap: anywhere; }
+.profiles h2, .profiles h3 { margin: 0; font-size: 21px; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.profiles > h2 { margin: 30px 0 12px; }
+.profiles section, .profiles > details {
+  padding: clamp(17px, 4vw, 26px); margin-bottom: 12px; border-radius: 14px;
+  background: var(--surface); border: 1px solid var(--line);
+}
+.profiles p:not(.notice) { color: var(--muted); margin: 8px 0 0; line-height: 1.6; font-size: 14px; }
+.profiles p.privacy { margin-top: 22px; font-size: 13px; }
+.profiles section details { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 14px; }
+.profiles > details { padding-block: 15px; }
+.profiles summary { font-weight: 650; color: var(--green); padding-block: 4px; }
+.profiles .danger summary { color: var(--danger); }
+.profiles form, .pin-pair { display: grid; gap: 17px; grid-template-columns: minmax(0, 1fr); }
+.profiles form { margin-top: 18px; }
+.profiles [hidden] { display: none; }
+.profiles [data-optional-pin] .pin-pair { margin-top: 14px; }
+.profiles.locked form { margin: 0; }
+.profiles label, .profiles legend { display: block; font-weight: 600; font-size: 14px; color: var(--ink); }
+.profiles input:not([type=checkbox],[type=radio]), .profiles select {
+  display: block; margin-top: 5px; width: 100%; padding: 10px 12px; border-radius: 9px;
+  border: 1px solid var(--field-line); font: 450 16px var(--sans); background: var(--paper); min-height: 46px;
+}
+.profiles input[type=password] { letter-spacing: .22em; }
+.profiles input::file-selector-button { font: inherit; margin-right: 10px; }
+.profiles .check { display: flex; gap: 10px; align-items: flex-start; }
+.profiles .check input { flex: none; width: 18px; height: 18px; margin: 2px 0; accent-color: var(--green); }
+.profiles .button { min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.profiles .danger .button { color: var(--surface); background: var(--danger); }
+.profiles .button:hover { filter: brightness(1.12); }
+.profiles fieldset, .profiles legend { border: 0; padding: 0; margin: 0; min-width: 0; }
+.swatches { display: flex; gap: 2px; margin: 5px -5px 0; }
+.swatches label { display: grid; position: relative; place-items: center; width: 44px; height: 44px; }
+.swatches input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.swatches span { background: var(--avatar); border-radius: 50%; width: 30px; height: 30px; }
+.swatches :checked + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+.swatches :checked + span::before { content: '✓'; display: grid; place-items: center; height: 100%; color: white; }
+.swatches :focus-visible + span { outline: 3px dashed var(--green); outline-offset: 3px; }
+@media (min-width: 520px) { .pin-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

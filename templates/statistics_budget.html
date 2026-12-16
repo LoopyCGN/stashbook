@@ -1,0 +1,14 @@
+<section class="dash-panel budget{% if budget and budget.remaining < 0 %} over-budget{% endif %}">
+  <div class="dash-section-head">
+    <h2>{{ _('Monatsbudget') }} <small>{{ today|local_date('month') }}</small></h2>
+    <a href="{{ url_for('admin') }}#budget">{{ _('Budget ändern') if budget else _('Budget festlegen') }}</a>
+  </div>
+  {% if budget %}
+    <div class="budget-line">
+      <span>{{ value(budget.spent) }} {{ _('von') }} {{ value(budget.limit) }}</span>
+      <strong>{{ value(budget.remaining|abs) }} {{ _('über Budget') if budget.remaining < 0 else _('übrig') }}</strong>
+    </div>
+    <progress max="{{ budget.limit }}" value="{{ [budget.limit, budget.spent]|min }}" aria-label="{{ _('Monatsbudget') }}"></progress>
+  {% endif %}
+  <p class="dash-note">{{ _('Alle Einkäufe im laufenden Monat bis heute, unabhängig vom gewählten Zeitraum.') }}</p>
+</section>

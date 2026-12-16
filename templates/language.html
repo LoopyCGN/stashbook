@@ -1,0 +1,13 @@
+<details class="language">
+  <summary aria-label="{{ _('Sprache') }} · {{ languages[lang] }}" title="{{ _('Sprache') }}">
+    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+      <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/>
+    </svg>
+    {{ lang|upper }}
+  </summary>
+  <nav aria-label="{{ _('Sprache') }}">
+    {% for code, name in languages.items() %}
+      <a lang="{{ code }}" hreflang="{{ code }}" href="{{ language_url(code) }}" {% if code == lang %}aria-current="true"{% endif %}>{{ name }}</a>
+    {% endfor %}
+  </nav>
+</details>

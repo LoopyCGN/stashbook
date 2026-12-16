@@ -1,0 +1,12 @@
+services:
+  stashbook:
+    image: "${GHCR_IMAGE:-ghcr.io/loopycgn/stashbook}:${IMAGE_TAG:-stable}"
+    pull_policy: always
+    restart: unless-stopped
+    environment:
+      CANNALIB_API_KEY: "${CANNALIB_API_KEY:-}"
+      STASHBOOK_SECRET: "${STASHBOOK_SECRET:-}"
+    ports:
+      - "${STASHBOOK_BIND_IP:-127.0.0.1}:${STASHBOOK_PORT:-8080}:8080"
+    volumes:
+      - "${STASHBOOK_DATA_DIR:-/opt/stashbook/data}:/app/instance"

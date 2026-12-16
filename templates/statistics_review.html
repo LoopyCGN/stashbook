@@ -1,0 +1,77 @@
+{% macro filters() %}
+  <input type="hidden" name="ansicht" value="rueckblick">
+  <input type="hidden" name="zeitraum" value="{{ period }}">
+  {% if period == 'frei' %}
+    <input type="hidden" name="von" value="{{ start.isoformat() }}">
+    <input type="hidden" name="bis" value="{{ end.isoformat() }}">
+  {% endif %}
+{% endmacro %}
+{% macro measure(n, kind) %}
+  {% if kind == 'currency' %}{{ value(n) }}{% elif kind == 'weight' %}{{ quantity(n) }}{% else %}{{ n }}{% endif %}
+{% endmacro %}
+<section class="dash-panel review" id="monatsvergleich">
+  <div class="dash-section-head">
+    <h2>{{ _('Monatsvergleich') }}</h2>
+    <form method="get" action="#monatsvergleich">
+      {{ filters() }}
+      <input type="hidden" name="jahr" value="{{ review.year }}">
+      <label>{{ _('Ausgangsmonat') }}<input type="month" name="monat_a" value="{{ review.first.isoformat()[:7] }}" max="{{ today.isoformat()[:7] }}" required></label>
+      <label>{{ _('Vergleichsmonat') }}<input type="month" name="monat_b" value="{{ review.second.isoformat()[:7] }}" max="{{ today.isoformat()[:7] }}" required></label>
+      <button class="button">{{ _('Vergleichen') }}</button>
+    </form>
+  </div>
+  <table class="dash-finance">
+    <thead><tr><th scope="col">{{ _('Monat') }}</th><th scope="col">{{ review.first|local_date('month') }}</th><th scope="col">{{ review.second|local_date('month') }}</th><th scope="col">{{ _('Änderung') }}</th></tr></thead>
+    <tbody>
+      {% for label, a, b, kind in [
+          (_('Ausgaben'), review.a.spending, review.b.spending, 'currency'),
+          (_('Gekaufte Menge'), review.a.purchased_mg, review.b.purchased_mg, 'weight'),
+          (_('Verbrauch'), review.a.consumption_mg, review.b.consumption_mg, 'weight'),
+          (_('Konsumtage'), review.a.days|length, review.b.days|length, 'count'),
+          (_('Sorten'), review.a.strains|length, review.b.strains|length, 'count')] %}
+        <tr><th scope="row">{{ label }}</th>
+          <td>{{ measure(a, kind) }}</td><td>{{ measure(b, kind) }}</td>
+          <td>{{ '+' if b > a else '−' if b < a }}{{ measure((b-a)|abs, kind) }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="dash-note">{{ _('Der laufende Monat und das laufende Jahr zählen bis heute.') }}</p>
+</section>
+<section class="dash-panel review" id="jahresrueckblick">
+  <div class="dash-section-head">
+    <h2>{{ _('Jahresrückblick') }} {{ review.year }}</h2>
+    <form method="get" action="#jahresrueckblick">
+      {{ filters() }}
+      <input type="hidden" name="monat_a" value="{{ review.first.isoformat()[:7] }}">
+      <input type="hidden" name="monat_b" value="{{ review.second.isoformat()[:7] }}">
+      <label>{{ _('Jahr') }}<input type="number" name="jahr" min="1" max="{{ today.year }}" value="{{ review.year }}" required></label>
+      <button class="button">{{ _('Anwenden') }}</button>
+    </form>
+  </div>
+  <div class="dash-cards dash-overview">
+    {{ card(_('Gesamtausgaben'), value(review.annual.spending)) }}
+    {{ card(_('Verbrauch'), quantity(review.annual.consumption_mg)) }}
+    {{ card(_('Erfasste Sorten'), review.annual.strains|length) }}
+  </div>
+  <p class="dash-note">{{ _('Jede gekaufte oder verbrauchte Sorte zählt pro Zeitraum einmal.') }}</p>
+  {% if review.annual.strains %}
+    <ul class="review-strains">{% for name in review.annual.strains|sort %}<li>{{ name }}</li>{% endfor %}</ul>
+    {% set peak_spend = review.months.values()|map(attribute='spending')|max %}
+    {% set peak_use = review.months.values()|map(attribute='consumption_mg')|max %}
+    <table class="dash-finance">
+      <thead><tr><th scope="col">{{ _('Monat') }}</th><th scope="col">{{ _('Ausgaben') }}</th><th scope="col">{{ _('Verbrauch') }}</th><th scope="col">{{ _('Sorten') }}</th></tr></thead>
+      <tbody>{% for day, totals in review.months.items() %}
+        <tr><th scope="row">{{ day|local_date('month') }}</th>
+          <td>{{ value(totals.spending) }}
+            <span class="dash-rank-track" aria-hidden="true"><i style="width:{{ totals.spending * 100 / (peak_spend or 1) }}%"></i></span>
+          </td>
+          <td>{{ quantity(totals.consumption_mg) }}
+            <span class="dash-rank-track" aria-hidden="true"><i style="width:{{ totals.consumption_mg * 100 / (peak_use or 1) }}%"></i></span>
+          </td>
+          <td>{{ totals.strains|length }}</td>
+        </tr>
+      {% endfor %}</tbody>
+    </table>
+  {% else %}<p class="dash-note">{{ _('Keine Buchungen im Zeitraum.') }}</p>{% endif %}
+</section>

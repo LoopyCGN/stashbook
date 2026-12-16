@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% include 'app_head.html' %}
+  <title>Stashbook · {{ _('App entsperren') }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='profiles.css') }}">
+  <script defer src="{{ url_for('static', filename='i18n.js') }}"></script>
+</head>
+<body>
+  <header class="masthead">
+    <span class="brand"><img src="{{ url_for('static', filename='mark.svg') }}" width="36" height="36" alt="">stashbook</span>
+    {% include 'language.html' %}
+  </header>
+  <main class="profiles locked">
+    <h1>{{ _('App entsperren') }}</h1>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <p class="notice {{ category }}" role="status">{{ message }}</p>
+    {% endfor %}
+    <section>
+      <form method="post" action="{{ url_for('unlock_app') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label>{{ _('App-PIN oder Passwort') }}
+          <input type="password" name="secret" autocomplete="current-password" maxlength="128" required autofocus>
+        </label>
+        {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+        <button type="submit" class="button">{{ _('App entsperren') }}</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

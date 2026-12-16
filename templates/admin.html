@@ -1,0 +1,150 @@
+{% from 'icons.html' import icon %}
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% include 'app_head.html' %}
+  <title>Stashbook · {{ _('Einstellungen') }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+  <script defer src="{{ url_for('static', filename='i18n.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='admin.js') }}"></script>
+</head>
+<body>
+  <a class="skip-link" href="#inhalt">{{ _('Zum Inhalt springen') }}</a>
+  {% include 'header.html' %}
+  <main id="inhalt" class="admin">
+    <h1>{{ _('Einstellungen') }}</h1>
+    {% include 'device.html' %}
+    <a class="profile-link" href="{{ url_for('profiles.manage') }}">
+      {{ icon('person', 23) }}
+      <span><strong>{{ _('Benutzerprofile') }}</strong>
+        {{ _('Profil bearbeiten, PIN und Sperrzeit ändern') if g.profile else _('Eigene Bestände mit optionaler PIN einrichten') }}
+      </span>{{ icon('arrow', 20) }}
+    </a>
+    <a class="profile-link" href="{{ url_for('tools.manage') }}">
+      {{ icon('settings', 23) }}
+      <span><strong>{{ _('Daten und Sicherheit') }}</strong>
+        {{ _('Import, Export, Sicherungen und App-Schutz') if not g.profile or g.profile.id == 1 else _('Import und Export') }} · v{{ version }}
+      </span>{{ icon('arrow', 20) }}
+    </a>
+    <p class="lead">{{ _('Die folgenden Einstellungen gelten auf allen Geräten für dein Profil.') if g.profile else _('Die folgenden Einstellungen gelten für alle Geräte, die diesen Stashbook-Server nutzen.') }}</p>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <p class="notice {{ category }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" action="{{ url_for('admin') }}" data-settings>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="inventory_settings" value="1">
+      <input type="hidden" name="revision" value="{{ settings.revision }}">
+      <div class="admin-grid">
+        <section>
+          <h2>{{ _('Anzeige und Eingabe') }}</h2>
+          <label for="currency">{{ _('Währung') }}</label>
+          <select id="currency" name="currency" data-saved="{{ settings.currency }}" aria-describedby="currency-note">
+            {% for code, symbol in currencies.items() %}
+              <option value="{{ code }}" data-symbol="{{ symbol }}" {% if code == settings.currency %}selected{% endif %}>{{ code }}{% if code != symbol %} · {{ symbol }}{% endif %}</option>
+            {% endfor %}
+          </select>
+          <p id="currency-note">{{ _('Die Währung ist eine Beschriftung. Alle Beträge bleiben unverändert.') }}</p>
+          <div class="confirm-currency">
+            <label>
+              <input type="checkbox" name="confirm_currency" value="yes" autocomplete="off">
+              <span>{{ _('Ich bestätige, dass auch bisherige Käufe die neue Währungsangabe erhalten. Es erfolgt keine Umrechnung.') }}</span>
+            </label>
+          </div>
+          <label for="weight-unit">{{ _('Gewichtseinheit') }}</label>
+          <select id="weight-unit" name="weight_unit" aria-describedby="weight-note">
+            {% for code, unit in units.items() %}
+              <option value="{{ code }}" data-example="{{ unit.amount(2500) }}" {% if code == weight_unit %}selected{% endif %}>{{ _(unit.label) }} ({{ code }})</option>
+            {% endfor %}
+          </select>
+          <p id="weight-note">{{ _('Gilt für Bestand, Eingaben, Einzelpreise und Statistiken. Mengen werden auf 1 mg gerundet.') }}</p>
+          <label for="default-language">{{ _('Standardsprache') }}</label>
+          <select id="default-language" name="language" aria-describedby="language-note">
+            {% for code, name in languages.items() %}
+              <option value="{{ code }}" {% if code == settings.language %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+          </select>
+          <p id="language-note">{{ _('Eine im Browser gewählte Sprache hat Vorrang.') }}</p>
+        </section>
+        <section>
+          <h2>{{ _('Reichweite und Statistik') }}</h2>
+          <label for="coverage-days">{{ _('Zeitraum für den Tagesverbrauch') }}</label>
+          <select id="coverage-days" name="coverage_days" aria-describedby="coverage-note">
+            {% for days in windows %}
+              <option value="{{ days }}" {% if days == settings.coverage_days %}selected{% endif %}>{{ days }} {{ _('Tage') }}</option>
+            {% endfor %}
+          </select>
+          <p id="coverage-note">{{ _('Nur Verbrauch zählt. Bei kürzerer Historie beginnt der Zeitraum mit der ersten Buchung.') }}</p>
+          <label for="stats-period">{{ _('Startzeitraum der Statistik') }}</label>
+          <select id="stats-period" name="stats_period" aria-describedby="stats-note">
+            {% for key in periods %}
+              <option value="{{ key }}" {% if key == settings.stats_period %}selected{% endif %}>{{ _('Gesamt') if key == 'gesamt' else key ~ ' ' ~ _('Tage') }}</option>
+            {% endfor %}
+          </select>
+          <p id="stats-note">{{ _('Du kannst den Zeitraum in der Statistik jederzeit ändern.') }}</p>
+          <label for="budget">{{ _('Monatsbudget') }} (<span data-example-currency>{{ currency }}</span>)</label>
+          <input id="budget" name="budget" inputmode="decimal" autocomplete="off" aria-describedby="budget-note"
+                 value="{{ settings.budget_cents|money if settings.budget_cents else '' }}" placeholder="{{ _('Deaktiviert') }}">
+          <p id="budget-note">{{ _('Gilt für jeden Kalendermonat. Leer lassen, um das Budget zu deaktivieren.') }}</p>
+          <div class="admin-example" aria-live="polite">
+            <h3>{{ _('Beispiel für die Anzeige') }}</h3>
+            <div><span>{{ _('Restmenge') }}</span><strong data-example-weight>{{ settings.unit.amount(2500) }} {{ weight_unit }}</strong></div>
+            <div><span>{{ _('Restwert') }}</span><strong>{{ example_cents|money }} <span data-example-currency>{{ currency }}</span></strong></div>
+          </div>
+        </section>
+        <section id="quick-settings">
+          <h2>{{ _('Schnellabzüge') }}</h2>
+          <label for="quick-amount">{{ _('Mengen für den Schnellabzug') }}</label>
+          <div data-presets>
+            {% for mg in settings.quick_amounts or [none] %}
+              <div class="quick-setting preset">
+                <input {% if loop.first %}id="quick-amount"{% endif %} name="quick_amount" inputmode="decimal" autocomplete="off"
+                       value="{{ mg|weight if mg else '' }}" aria-label="{{ _('Schnellabzug') }}"
+                       placeholder="{{ _('Deaktiviert') }}" aria-describedby="quick-note">
+                <select name="quick_unit" aria-label="{{ _('Einheit für den Schnellabzug') }}">
+                  {% for code in units %}
+                    <option value="{{ code }}" {% if code == weight_unit %}selected{% endif %}>{{ code }}</option>
+                  {% endfor %}
+                </select>
+                <button type="button" data-remove-preset aria-label="{{ _('Menge entfernen') }}" hidden>×</button>
+              </div>
+            {% endfor %}
+          </div>
+          <button type="button" data-add-preset hidden>＋ {{ _('Menge hinzufügen') }}</button>
+          <p id="quick-note">{{ _('Die erste Menge erscheint direkt im Bestand. Leere Felder werden beim Speichern entfernt.') }}</p>
+          <h2>{{ _('Lagerorte') }}</h2>
+          <label class="storage-toggle"><input type="checkbox" name="storage_enabled" value="1" {% if settings.storage_enabled %}checked{% endif %}>{{ _('Lagerort pro Kauf anzeigen') }}</label>
+          <p>{{ _('Zum Beispiel Glas oder Schublade. Beim Ausschalten bleiben die Zuordnungen erhalten.') }}</p>
+        </section>
+        <section id="warnings">
+          <h2>{{ _('Bestandswarnungen') }}</h2>
+          <label for="warning-amount">{{ _('Restmenge pro Sorte') }}</label>
+          <div class="quick-setting">
+            <input id="warning-amount" name="warning_amount" inputmode="decimal" placeholder="{{ _('Deaktiviert') }}"
+                   value="{{ settings.warning_mg|weight if settings.warning_mg else '' }}">
+            <select name="warning_unit" aria-label="{{ _('Gewichtseinheit') }}">
+              {% for code in units %}
+                <option value="{{ code }}" {% if code == weight_unit %}selected{% endif %}>{{ code }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <p>{{ _('Markiert verfügbare Sorten, sobald die Restmenge diesen Wert erreicht oder unterschreitet.') }}</p>
+          <label for="warning-days">{{ _('Reichweite des Gesamtbestands in Tagen') }}</label>
+          <input id="warning-days" name="warning_days" type="number" min="1" max="9999" step="1" inputmode="numeric"
+                 placeholder="{{ _('Deaktiviert') }}" value="{{ settings.warning_days or '' }}">
+          <p>{{ _('Warnt bei dieser Reichweite oder weniger. Grundlage ist dein durchschnittlicher Tagesverbrauch.') }}</p>
+          <p>{{ _('Lass ein Feld leer, um die jeweilige Warnung auszuschalten.') }}</p>
+        </section>
+      </div>
+      <div class="admin-actions">
+        <a href="{{ url_for('index') }}">{{ _('Abbrechen') }}</a>
+        <button type="submit">{{ _('Einstellungen speichern') }}</button>
+      </div>
+    </form>
+    {% if not g.profile and not g.app_protected %}<p class="access-note">{{ _('Ohne Passwortschutz kann jeder mit Zugriff auf Stashbook diese Einstellungen ändern.') }}</p>{% endif %}
+  </main>
+</body>
+</html>

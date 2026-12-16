@@ -1,0 +1,43 @@
+<section class="dash-panel">
+  <div class="dash-section-head"><h2>{{ _('Preisentwicklung') }}</h2><span class="dash-note">{{ price_unit }}</span></div>
+  {% if prices %}<p class="dash-note">{{ _('Vom ersten bis zum letzten Kauf im Zeitraum. Öffne eine Sorte für alle Einzelpreise.') }}</p>{% endif %}
+  {% for series in prices %}
+    <details class="price-series">
+      <summary>
+        <strong>{{ series.name }}</strong>
+        <span>{{ value(series.points[0].price, price_unit) }}
+          {% if series.delta is not none %}
+            → {{ value(series.points[-1].price, price_unit) }}
+            <small>({{ '+' if series.delta > 0 else '−' if series.delta < 0 }}{{ series.delta|abs|rate_text }})</small>
+          {% endif %}
+        </span>
+      </summary>
+      <ol class="dash-ranking">
+        {% for point in series.points %}
+          <li>
+            <div>
+              <span>{{ point.day|local_date }} · #{{ point.id }}{% if point.shop %} · {{ point.shop }}{% endif %}</span>
+              <strong>{{ value(point.price, price_unit) }}</strong>
+            </div>
+            <span class="dash-rank-track" aria-hidden="true"><i style="width:{{ point.price * 100 / (series.high or 1) }}%"></i></span>
+          </li>
+        {% endfor %}
+      </ol>
+    </details>
+  {% else %}<p class="dash-note">{{ _('Keine Einkäufe im Zeitraum.') }}</p>{% endfor %}
+</section>
+<section class="dash-panel">
+  <div class="dash-section-head"><h2>{{ _('Bestandsalter') }}</h2><span class="dash-note">{{ _('Stand') }} {{ today|local_date }}</span></div>
+  {% if stock_age %}
+    <p class="dash-note">{{ _('Alle Käufe mit Restbestand, älteste zuerst. Nachkäufe derselben Charge stehen einzeln in der Liste.') }}</p>
+    <table class="dash-finance age-table">
+      <thead><tr><th scope="col">{{ _('Sorte') }} · {{ _('Charge') }}</th><th scope="col">{{ _('Kaufdatum') }}</th><th scope="col">{{ _('Alter') }}</th><th scope="col">{{ _('Restmenge') }}</th></tr></thead>
+      <tbody>{% for lot in stock_age %}
+        <tr><th scope="row">{{ lot.name }}<small>{{ lot.code or _('Ohne Charge') }} · #{{ lot.id }}</small></th>
+          <td>{{ lot.day|local_date }}</td>
+          <td>{{ lot.age }} {{ _('Tag') if lot.age == 1 else _('Tage') }}</td>
+          <td>{{ quantity(lot.remaining_mg) }}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+  {% else %}<p class="dash-note">{{ _('Kein Restbestand vorhanden.') }}</p>{% endif %}
+</section>

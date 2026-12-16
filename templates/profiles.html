@@ -1,0 +1,207 @@
+{% from 'icons.html' import icon %}
+{% set me = g.profile %}
+{% set protected_profiles = choices|selectattr('protected')|list %}
+{% set console_required = me and me.id == 1 and not me.protected and protected_profiles %}
+{% set title = _('Profil öffnen') if g.locked else _('Benutzerprofile') %}
+{% macro fields(action, target=none) %}
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="action" value="{{ action }}">
+  {% if target %}<input type="hidden" name="profile_id" value="{{ target.id }}">{% endif %}
+{% endmacro %}
+{% macro pin(label, field='pin', optional=false) %}
+  <label>{{ label }}
+    <input type="password" name="{{ field }}" autocomplete="{{ 'current-password' if field == 'pin' else 'new-password' }}"
+           inputmode="numeric" pattern="[0-9]{4,8}" minlength="4" maxlength="8"{% if not optional %} required{% endif %}>
+  </label>
+{% endmacro %}
+{% macro new_pin(optional=false) %}
+  {% if optional %}
+    <div data-optional-pin>
+      <label class="check"><input type="checkbox" name="protect" value="1">{{ _('Mit PIN schützen') }}</label>
+      <p>{{ _('Ohne PIN kann jeder mit Zugriff auf Stashbook dieses Profil öffnen und ändern.') }}</p>
+  {% endif %}
+  <div class="pin-pair">
+    {{ pin(_('Neue PIN (4–8 Ziffern)'), 'new_pin', optional) }}
+    {{ pin(_('PIN wiederholen'), 'repeat_pin', optional) }}
+  </div>
+  {% if optional %}</div>{% endif %}
+{% endmacro %}
+{% macro identity(person=none) %}
+  <label>{{ _('Profilname') }}
+    <input name="name" required maxlength="40" autocomplete="off" value="{{ person.name if person else '' }}">
+  </label>
+  <fieldset>
+    <legend>{{ _('Profilfarbe') }}</legend>
+    <div class="swatches">
+      {% for color in colors %}
+        <label data-color="{{ color }}">
+          <input type="radio" name="color" value="{{ color }}" aria-label="{{ color_labels[loop.index0] }}"
+                 {% if (person and person.color == color) or (not person and loop.first) %}checked{% endif %}>
+          <span></span>
+        </label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  <label>{{ _('Profilbild (optional)') }}<input type="file" name="avatar" accept="image/jpeg,image/png,image/webp"></label>
+  {% if person and person.has_avatar %}
+    <label class="check"><input type="checkbox" name="remove_avatar" value="1">{{ _('Profilbild entfernen') }}</label>
+  {% endif %}
+  <label>{{ _('Zurück zur Profilauswahl nach') }}
+    <select name="minutes">
+      {% for minutes in timeouts %}
+        <option value="{{ minutes }}" {% if minutes == (person.minutes if person else 15) %}selected{% endif %}>{{ _('{minutes} Minuten Inaktivität', minutes=minutes) }}</option>
+      {% endfor %}
+      <option value="never"{% if person and person.minutes is none %} selected{% endif %}>{{ _('Nie') }}</option>
+    </select>
+  </label>
+{% endmacro %}
+{% macro delete_profile(person) %}
+  <details class="danger">
+    <summary>{{ _('Profil löschen') }}</summary>
+    <form method="post">
+      {{ fields('delete', person) }}
+      {% if me.protected %}{{ pin(_('Deine PIN')) }}{% endif %}
+      <label class="check"><input type="checkbox" name="confirm" value="yes" required>
+        <span>{{ _('Alle Daten von {name} endgültig löschen, einschließlich Fotos und Buchungen.', name=person.name) }}</span>
+      </label>
+      <button class="button">{{ _('Endgültig löschen') }}</button>
+    </form>
+  </details>
+{% endmacro %}
+{% set color_labels = [_('Grün'), _('Blau'), _('Violett'), _('Rot'), _('Orange'), _('Grau')] %}
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% include 'app_head.html' %}
+  <title>Stashbook · {{ title }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='profiles.css') }}">
+  <script defer src="{{ url_for('static', filename='profile-pin.js') }}"></script>
+</head>
+<body>
+  {% if not g.locked %}
+    {% include 'header.html' %}
+  {% else %}
+    <header class="masthead">
+      <span class="brand"><img src="{{ url_for('static', filename='mark.svg') }}" width="36" height="36" alt="">stashbook</span>
+      {% include 'language.html' %}
+    </header>
+    {% if g.app_protected %}<div class="profile-bar">{% include 'app_lock.html' %}</div>{% endif %}
+  {% endif %}
+  <main class="profiles {{ 'locked' if g.locked }}">
+    {% if not g.locked %}<a href="{{ url_for('admin') }}">← {{ _('Einstellungen') }}</a>{% endif %}
+    <h1>{{ title }}</h1>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <p class="notice {{ category }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+    {% if g.locked %}
+      <section>
+        <form method="post">
+          {{ fields('unlock') }}
+          <label>{{ _('Profil auswählen') }}
+            <select name="profile_id" required>
+              {% for person in choices %}
+                <option value="{{ person.id }}" data-protected="{{ person.protected }}" {% if person.id|string == request.form.get('profile_id') %}selected{% endif %}>{{ person.name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          {% if protected_profiles %}{{ pin(_('Deine PIN'), optional=true) }}{% endif %}
+          <button class="button">{{ _('Profil öffnen') }}</button>
+        </form>
+      </section>
+      {% if protected_profiles %}<details data-pin-help>
+        <summary>{{ _('PIN vergessen?') }}</summary>
+        <p>{{ _('Ein PIN-geschütztes Hauptprofil kann andere PINs zurücksetzen. Die Haupt-PIN lässt sich an der Serverkonsole zurücksetzen.') }}</p>
+      </details>{% endif %}
+    {% elif not me %}
+      <section>
+        <h2>{{ _('Hauptprofil einrichten') }}</h2>
+        <p>{{ _('Dein bisheriger Bestand, alle Fotos, Buchungen und Einstellungen bleiben in diesem Profil. Nur das Hauptprofil kann weitere Profile anlegen.') }}</p>
+        <form method="post" enctype="multipart/form-data">
+          {{ fields('enable') }}{{ identity() }}{{ new_pin(optional=true) }}
+          <button class="button">{{ _('Profile aktivieren') }}</button>
+        </form>
+      </section>
+    {% else %}
+      <section>
+        <h2>{{ _('Hauptprofil') if me.id == 1 else _('Mein Profil') }}</h2>
+        <form method="post" enctype="multipart/form-data">
+          {{ fields('edit') }}{{ identity(me) }}
+          <button class="button">{{ _('Profil speichern') }}</button>
+        </form>
+      </section>
+      {% if console_required %}
+        <p class="notice">{{ _('Andere Profile haben bereits eine PIN. Lege die Haupt-PIN deshalb über die Serverkonsole fest.') }}</p>
+      {% else %}
+      <details>
+        <summary>{{ _('PIN ändern') if me.protected else _('PIN festlegen') }}</summary>
+        <form method="post">
+          {{ fields('change_pin') }}{% if me.protected %}{{ pin(_('Bisherige PIN')) }}{% endif %}{{ new_pin() }}
+          <p>{{ _('Nach der Änderung musst du die neue PIN auf allen Geräten eingeben.') }}</p>
+          <button class="button">{{ _('PIN ändern') if me.protected else _('PIN festlegen') }}</button>
+        </form>
+      </details>
+      {% endif %}
+      {% if me.protected %}
+        <details class="danger">
+          <summary>{{ _('PIN entfernen') }}</summary>
+          <form method="post">
+            {{ fields('remove_pin') }}{{ pin(_('Bisherige PIN')) }}
+            <label class="check"><input type="checkbox" name="confirm" value="yes" required>
+              <span>{{ _('Dieses Profil für alle mit Zugriff auf Stashbook öffnen.') }}</span>
+            </label>
+            {% if me.id == 1 and protected_profiles|length > 1 %}
+              <p>{{ _('Solange andere Profile geschützt sind, kannst du eine neue Haupt-PIN nur an der Serverkonsole festlegen.') }}</p>
+            {% endif %}
+            <button class="button">{{ _('PIN entfernen') }}</button>
+          </form>
+        </details>
+      {% endif %}
+      {% if me.id == 1 %}
+        <h2>{{ _('Weitere Profile') }}</h2>
+        <details>
+          <summary>{{ _('Profil anlegen') }}</summary>
+          <form method="post" enctype="multipart/form-data">
+            {{ fields('create') }}{{ identity() }}{{ new_pin(optional=true) }}
+            {% if me.protected %}{{ pin(_('Deine Haupt-PIN')) }}
+            {% else %}<p>{{ _('Solange andere Profile geschützt sind, kannst du eine neue Haupt-PIN nur an der Serverkonsole festlegen.') }}</p>{% endif %}
+            <button class="button">{{ _('Profil anlegen') }}</button>
+          </form>
+        </details>
+        {% for person in choices if person.id != 1 %}
+          <section>
+            <h3><bdi>{{ person.name }}</bdi></h3>
+            {% if me.protected and person.protected %}<details>
+              <summary>{{ _('PIN zurücksetzen') }}</summary>
+              <form method="post">
+                {{ fields('reset', person) }}{{ pin(_('Deine Haupt-PIN')) }}{{ new_pin() }}
+                <button class="button">{{ _('PIN zurücksetzen') }}</button>
+              </form>
+            </details>{% endif %}
+            {% if me.protected or not person.protected %}{{ delete_profile(person) }}
+            {% else %}<p>{{ _('Mit PIN geschützt') }}</p>{% endif %}
+          </section>
+        {% endfor %}
+        {% if choices|length == 1 %}
+          <details class="danger">
+            <summary>{{ _('Profilmodus ausschalten') }}</summary>
+            <form method="post">
+              {{ fields('disable') }}{% if me.protected %}{{ pin(_('Deine Haupt-PIN')) }}{% endif %}
+              <label class="check"><input type="checkbox" name="confirm" value="yes" required>
+                <span>{{ _('Name, Bild und PIN entfernen und alle bisherigen Daten wieder ohne PIN zugänglich machen.') }}</span>
+              </label>
+              <button class="button">{{ _('Profilmodus ausschalten') }}</button>
+            </form>
+          </details>
+        {% endif %}
+      {% else %}
+        {{ delete_profile(me) }}
+      {% endif %}
+    {% endif %}
+    <p class="privacy">{{ _('Verwende möglichst HTTPS. Über HTTP werden PIN und Daten unverschlüsselt übertragen.') }}</p>
+  </main>
+</body>
+</html>

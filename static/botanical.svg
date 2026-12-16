@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 180" fill="none" stroke="#b7cfa0" stroke-linecap="round" stroke-linejoin="round">
+ <defs>
+  <g id="half">
+   <path d="M0 0 Q4.1 -4 4.9 -12 L3.6 -7 Q6.9 -12 8.3 -20 L6.2 -15 Q9.2 -20 11.1 -28 L8.2 -23 Q11.1 -28 13.4 -36 L9.9 -31 Q12.6 -36 15.1 -44 L11.2 -39 Q13.6 -44 16.4 -52 L12.2 -47 Q14.3 -52 17.2 -60 L12.7 -55 Q14.6 -60 17.5 -68 L13 -63 Q14.5 -68 17.4 -76 L12.9 -71 Q14 -76 16.9 -84 L12.5 -79 Q13.3 -84 16 -92 L11.8 -87 Q12.2 -92 14.7 -100 L10.9 -95 Q10.9 -100 13.1 -108 L9.7 -103 Q9.3 -108 11.2 -116 L8.3 -111 Q7.6 -116 9.1 -124 L6.7 -119 Q5.6 -124 6.7 -132 L5 -127 Q3.4 -132 4.1 -140 L3.1 -135 Q4 -139 0 -151" stroke-width="1.05" fill="#204839"/>
+   <path d="M0 -1.6 Q2.5 -3 4.8 -11.7M0 -4.1 Q4.3 -11 8.1 -19.7M0 -10.7 Q5.8 -19 10.8 -27.7M0 -17.7 Q6.9 -27 13 -35.7M0 -24.8 Q7.8 -35 14.7 -43.7M0 -32.2 Q8.5 -43 16 -51.7M0 -39.9 Q8.9 -51 16.7 -59.7M0 -47.7 Q9.1 -59 17.1 -67.7M0 -55.8 Q9 -67 17 -75.7M0 -64 Q8.8 -75 16.4 -83.7M0 -72.4 Q8.3 -83 15.6 -91.7M0 -81 Q7.6 -91 14.3 -99.7M0 -89.8 Q6.8 -99 12.8 -107.7M0 -98.7 Q5.8 -107 10.9 -115.7M0 -107.7 Q4.7 -115 8.8 -123.7M0 -116.8 Q3.5 -123 6.6 -131.7M0 -126 Q2.1 -131 4 -139.7" stroke-width=".76"/>
+   <path d="M1.6 -7l2.9 -6.8M2.4 -5.5l2.9 -7.4M3.2 -4l2.9 -7.9M2.1 -14.1l3.9 -6.8M3.2 -12.6l3.9 -7.4M4.3 -11.1l3.9 -7.9M2.5 -21.4l4.7 -6.8M3.8 -19.9l4.7 -7.4M5.1 -18.4l4.7 -7.9M2.8 -28.9l5.3 -6.8M4.3 -27.4l5.3 -7.4M5.8 -25.9l5.3 -7.9M3.1 -36.5l5.7 -6.8M4.7 -35l5.7 -7.4M6.3 -33.5l5.7 -7.9M3.2 -44.3l6 -6.8M4.9 -42.8l6 -7.4M6.6 -41.3l6 -7.9M3.3 -52.2l6.1 -6.8M5 -50.7l6.1 -7.4M6.7 -49.2l6.1 -7.9M3.3 -60.2l6.1 -6.8M5 -58.7l6.1 -7.4M6.7 -57.2l6.1 -7.9M3.2 -68.4l5.9 -6.8M4.8 -66.9l5.9 -7.4M6.5 -65.4l5.9 -7.9M3 -76.6l5.6 -6.8M4.6 -75.1l5.6 -7.4M6.1 -73.6l5.6 -7.9M2.8 -85l5.1 -6.8M4.2 -83.5l5.1 -7.4M5.6 -82l5.1 -7.9M2.5 -93.5l4.6 -6.8M3.7 -92l4.6 -7.4M5 -90.5l4.6 -7.9M2.1 -102.1l3.9 -6.8M3.2 -100.6l3.9 -7.4M4.3 -99.1l3.9 -7.9M1.7 -110.7l3.2 -6.8M2.6 -109.2l3.2 -7.4M3.5 -107.7l3.2 -7.9M1.3 -119.5l2.3 -6.8M1.9 -118l2.3 -7.4M2.6 -116.5l2.3 -7.9M0.8 -128.2l1.4 -6.8M1.2 -126.7l1.4 -7.4M1.6 -125.2l1.4 -7.9" stroke-width=".48" opacity=".8"/>
+  </g>
+  <g id="blade">
+   <use href="#half"/><use href="#half" transform="scale(-1 1)" opacity=".76"/>
+   <path d="M0 0V-149" stroke-width="1.35"/>
+  </g>
+  <g id="leaf">
+   <use href="#blade" transform="rotate(-106) scale(.51 .38)"/>
+   <use href="#blade" transform="rotate(111) scale(.54 .39)"/>
+   <use href="#blade" transform="rotate(-77) scale(.75 .63)"/>
+   <use href="#blade" transform="rotate(80) scale(.71 .66)"/>
+   <use href="#blade" transform="rotate(-51) scale(.85 .83)"/>
+   <use href="#blade" transform="rotate(51) scale(.93 .84)"/>
+   <use href="#blade" transform="rotate(-26) scale(.97 .96)"/>
+   <use href="#blade" transform="rotate(26) scale(.95 .98)"/>
+   <use href="#blade" transform="scale(1 1.08)"/>
+   <path d="M0 0Q15 36 8 100 Q18 57 2 0Z" fill="#b7cfa0"/>
+  </g>
+ </defs>
+ <use href="#leaf" transform="translate(308 62) rotate(22) scale(1.02)" opacity=".32"/>
+ <use href="#leaf" transform="translate(115 200) rotate(-53) scale(.77)" opacity=".35"/>
+ <use href="#leaf" transform="translate(198 140) rotate(-29) scale(1.25)" opacity=".92"/>
+</svg>

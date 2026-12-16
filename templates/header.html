@@ -1,0 +1,38 @@
+<header class="site-header">
+  <div class="masthead">
+    <a class="brand" href="/" aria-label="{{ _('Stashbook – Startseite') }}">
+      <img src="{{ url_for('static', filename='mark.svg') }}" width="36" height="36" alt="">stashbook
+    </a>
+    <nav class="primary">
+      {% for endpoint, label, symbol in [('index', _('Bestand'), 'stock'), ('statistics', _('Statistiken'), 'stats')] %}
+        <a href="{{ url_for(endpoint) }}" title="{{ label }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>
+          {{ icon(symbol) }}<span>{{ label }}</span>
+        </a>
+      {% endfor %}
+    </nav>
+    {% include 'language.html' %}
+    <a class="settings-link" href="{{ url_for('admin') }}" aria-label="{{ _('Einstellungen') }}" title="{{ _('Einstellungen') }}"
+       {% if request.endpoint == 'admin' %}aria-current="page"{% endif %}>{{ icon('settings', 21) }}</a>
+  </div>
+  {% if g.profile or g.app_protected %}
+    <div class="profile-bar">
+      {% if g.profile %}
+      <a href="{{ url_for('profiles.manage') }}" title="{{ _('Benutzerprofile') }}">
+        <span class="avatar" data-color="{{ g.profile.color }}">
+          {% if g.profile.has_avatar %}<img src="{{ url_for('profiles.avatar') }}" alt="">
+          {% else %}{{ g.profile.name[0]|upper }}{% endif %}
+        </span>
+        <bdi>{{ g.profile.name }}</bdi>{{ icon('arrow', 14) }}
+      </a>
+      <form method="post" action="{{ url_for('profiles.manage') }}" data-lock>
+        <input type="hidden" name="csrf_token" value="{{ profile_csrf }}">
+        <button type="submit" name="action" value="lock">
+          {% if g.profile.protected %}{{ icon('lock', 16) }}{{ _('Sperren & wechseln') }}
+          {% else %}{{ icon('person', 16) }}{{ _('Profil wechseln') }}{% endif %}
+        </button>
+      </form>
+      {% endif %}
+      {% include "app_lock.html" %}
+    </div>
+  {% endif %}
+</header>

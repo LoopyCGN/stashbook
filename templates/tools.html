@@ -1,0 +1,160 @@
+{% from 'icons.html' import icon %}
+{% macro fields(action, credentials=false) %}
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="action" value="{{ action }}">
+  {% if credentials and g.app_protected %}
+    <label>{{ _('App-PIN oder Passwort') }}<input type="password" name="secret" required maxlength="128" autocomplete="current-password"></label>
+  {% endif %}
+  {% if credentials and g.profile and g.profile.protected %}
+    <label>{{ _('PIN des Hauptprofils') }}<input type="password" name="pin" inputmode="numeric" required maxlength="8" autocomplete="off"></label>
+  {% endif %}
+{% endmacro %}
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% include 'app_head.html' %}
+  <title>Stashbook · {{ _('Daten und Sicherheit') }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+  <script defer src="{{ url_for('static', filename='i18n.js') }}"></script>
+</head>
+<body>
+  {% include 'header.html' %}
+  <main class="admin tools">
+    <a href="{{ url_for('admin') }}">← {{ _('Einstellungen') }}</a>
+    <h1>{{ _('Daten und Sicherheit') }}</h1>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <p class="notice {{ category }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+    {% if failed and admin %}<p class="notice error" role="alert">{{ _('Die automatische Sicherung ist fehlgeschlagen. Prüfe das Serverprotokoll.') }}</p>{% endif %}
+    {% if preview %}
+      <section class="preview">
+        <h2>{{ _('Import prüfen') }}</h2>
+        <p>{{ _('{valid} gültig · {invalid} übersprungen', valid=preview.rows|length, invalid=preview.errors|length) }}</p>
+        <div class="scroll">
+          {% for pos, reason in preview.errors %}<p>{{ _('Eintrag {pos}', pos=pos) }} · {{ reason }}</p>{% endfor %}
+          {% if preview.rows %}
+            <table>
+              <thead><tr><th>{{ _('Sorte') }}</th><th>{{ _('Kaufdatum') }}</th><th>{{ _('Menge') }}</th><th>{{ _('Preis') }}</th><th>{{ _('Kaufort') }}</th><th>{{ _('Charge') }}</th></tr></thead>
+              <tbody>{% for row in preview.rows %}
+                <tr><td>{{ row.strain }}</td><td>{{ row.purchased_on|local_date }}</td><td>{{ row.amount_mg|weight }} {{ weight_unit }}</td>
+                  <td>{{ row.price_cents|money }} {{ currency }}</td><td>{{ row.shop }}</td><td>{{ row.batch }}</td></tr>
+              {% endfor %}</tbody>
+            </table>
+          {% endif %}
+        </div>
+        <div class="admin-actions">
+          <a href="{{ url_for('tools.manage') }}">{{ _('Abbrechen') }}</a>
+          {% if preview.token %}
+            <form method="post">
+              {{ fields('import') }}
+              <input type="hidden" name="token" value="{{ preview.token }}">
+              <button>{{ _('Gültige Käufe übernehmen') }}</button>
+            </form>
+          {% endif %}
+        </div>
+      </section>
+    {% endif %}
+    <div class="admin-grid">
+      <section>
+        <h2>{{ _('Export') }}</h2>
+        <p>{{ _('Nur das aktive Profil. Mengen in mg, Preise in Hundertsteln der Währung. Fotos sind in der Sicherung enthalten.') }}</p>
+        {% for dataset, label in [('purchases', _('Käufe')), ('history', _('Abzüge und Inventuren'))] %}
+          <div class="downloads"><strong>{{ label }}</strong>
+            {% for fmt in ['csv', 'json'] %}<a href="{{ url_for('tools.export', dataset=dataset, fmt=fmt) }}" download>{{ fmt|upper }}</a>{% endfor %}
+          </div>
+        {% endfor %}
+      </section>
+      <section>
+        <h2>{{ _('Käufe importieren') }}</h2>
+        <p>{{ _('CSV oder JSON wie beim Kaufexport. Bis zu 1.000 Einträge und 1 MiB. Abzüge und Inventuren bleiben unverändert.') }}</p>
+        <form method="post" enctype="multipart/form-data">
+          {{ fields('preview') }}
+          <input type="file" name="file" required accept=".csv,.json" aria-label="{{ _('Käufe importieren') }}">
+          <div class="admin-actions"><button>{{ _('Vorschau') }}</button></div>
+        </form>
+      </section>
+      {% if admin %}
+        <section>
+          <h2>{{ _('App-Schutz') }} · {{ _('Aktiv') if g.app_protected else _('Deaktiviert') }}</h2>
+          <p>{{ _('Gilt für alle Profile und Geräte. Nach 12 Stunden ist eine erneute Anmeldung nötig. Eine Änderung meldet alle Geräte ab.') }}</p>
+          <details>
+            <summary>{{ _('App-Schutz ändern') if g.app_protected else _('App-Schutz aktivieren') }}</summary>
+            <form method="post">
+              <p>{{ _('Nutze eine PIN mit 4–8 Ziffern oder ein Passwort mit 10–128 Zeichen.') }}</p>
+              {{ fields('security', true) }}
+              <label>{{ _('Neue App-PIN oder neues Passwort') }}<input type="password" required name="new_secret" maxlength="128" autocomplete="new-password"></label>
+              <label>{{ _('Eingabe wiederholen') }}<input type="password" required name="repeat_secret" maxlength="128" autocomplete="new-password"></label>
+              <div class="admin-actions"><button>{{ _('Speichern') }}</button></div>
+            </form>
+          </details>
+          {% if g.app_protected %}
+            <details>
+              <summary>{{ _('App-Schutz ausschalten') }}</summary>
+              <form method="post">
+                {{ fields('security', true) }}
+                <input type="hidden" name="remove" value="yes">
+                <div class="admin-actions"><button>{{ _('App-Schutz ausschalten') }}</button></div>
+              </form>
+            </details>
+          {% endif %}
+        </section>
+        <section>
+          <h2>{{ _('Sicherungen') }}</h2>
+          <p>{{ _('Enthält alle Profile, PIN-Hashes und Fotos. Kopien liegen unverschlüsselt im Datenordner des Servers. Bewahre Downloads sicher auf.') }}</p>
+          <form method="post">
+            {{ fields('backup', true) }}
+            <div class="admin-actions"><button>{{ _('Sichern und herunterladen') }}</button></div>
+          </form>
+          <details>
+            <summary>{{ _('Automatische Sicherungen') }} · {{ _('1 Tag') if config_row.interval_days == 1 else _('{n} Tage', n=config_row.interval_days) if config_row.interval_days else _('Deaktiviert') }}</summary>
+            <form method="post">
+              <label>{{ _('Intervall in Tagen') }}
+                <select name="interval">{% for n in intervals %}<option value="{{ n }}" {% if config_row.interval_days == n %}selected{% endif %}>{{ n or _('Deaktiviert') }}</option>{% endfor %}</select>
+              </label>
+              <label>{{ _('Aufbewahrung in Tagen') }}
+                <select name="retention">{% for n in retentions %}<option value="{{ n }}" {% if config_row.retention_days == n %}selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+              </label>
+              <p>{{ _('Nur automatische Sicherungen werden nach Ablauf gelöscht.') }}</p>
+              {{ fields('schedule', true) }}
+              <div class="admin-actions"><button>{{ _('Speichern') }}</button></div>
+            </form>
+          </details>
+          {% if saved %}
+            <details>
+              <summary>{{ _('Wiederherstellen') }} · {{ saved|length }}</summary>
+              <form method="post">
+                <label>{{ _('Sicherung wählen') }}
+                  <select name="snapshot">{% for filename, stamp, kind in saved %}
+                    <option value="{{ filename }}">{{ stamp }} · {{ {'auto': _('Automatisch'), 'manual': _('Manuell'), 'before': _('Vor Wiederherstellung')}[kind] }}</option>
+                  {% endfor %}</select>
+                </label>
+                <p>{{ _('Vorher wird der aktuelle Stand gesichert. App-Schutz und Zeitplan bleiben erhalten. Alle Geräte werden abgemeldet.') }}</p>
+                {{ fields('restore', true) }}
+                <label class="agree"><input type="checkbox" name="confirm" value="yes" required>{{ _('Alle Profile und deren Daten ersetzen') }}</label>
+                <div class="admin-actions"><button>{{ _('Wiederherstellen') }}</button></div>
+              </form>
+            </details>
+          {% endif %}
+        </section>
+      {% elif g.profile and g.profile.id == 1 %}
+        <section><p>{{ _('Für die Serververwaltung musst du zuerst die Haupt-PIN über die Serverkonsole festlegen.') }}</p></section>
+      {% endif %}
+    </div>
+    <section class="version">
+      <h2>Stashbook · v{{ version }}</h2>
+      {% if admin %}
+        <p>{{ _('Die Prüfung ruft die öffentlichen Versionsnummern von GitHub ab. Sichere vor jedem Update deine Daten.') }}</p>
+        <form method="post" class="admin-actions">
+          {{ fields('updates') }}
+          <a href="https://github.com/{{ repository }}/tags" rel="noreferrer">GitHub</a>
+          <button>{{ _('Nach Updates suchen') }}</button>
+        </form>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

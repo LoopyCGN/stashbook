@@ -1,0 +1,33 @@
+{% macro lookup(name='') %}
+<div class="catalog-lookup" data-catalog-lookup data-name="{{ name }}" data-url="{{ url_for('strain_lookup') }}" hidden>
+  <button type="button" class="button button-small button-outline" data-lookup>{{ _('Online bei CannaLib suchen') }}</button>
+  <p class="catalog-status" role="status" data-lookup-status></p>
+  <section class="catalog-results" aria-label="{{ _('Katalogtreffer') }}" data-lookup-panel hidden>
+    <div class="catalog-heading">
+      <a href="https://cannalib.org" target="_blank" rel="noopener noreferrer" data-online-credit hidden>Data: CannaLib (cannalib.org)</a>
+      <a href="https://github.com/Shannon-Goddard/ci-strains-pro" target="_blank" rel="noopener noreferrer" data-local-credit hidden>CI-Strains-Pro · Shannon Goddard · CC BY 4.0</a>
+      <button type="button" class="button button-small button-outline" data-hide-lookup>{{ _('Ausblenden') }}</button>
+    </div>
+    <ul data-lookup-items></ul>
+  </section>
+</div>
+{% endmacro %}
+
+{% macro picker(id, label, name='', query='', choice='manual') %}
+  <input type="hidden" name="q" value="{{ query }}" data-strain-query>
+  <input type="hidden" name="strain_choice" value="{{ choice }}" data-strain-choice>
+  <div class="strain-autocomplete" data-strain-widget>
+    <label for="{{ id }}">{{ label }}</label>
+    <input id="{{ id }}" name="manual_name" maxlength="200" value="{{ name }}" placeholder="{{ _('Name, Variante oder Züchter') }}"
+           autocomplete="off" required role="combobox" aria-autocomplete="list" aria-haspopup="listbox"
+           aria-controls="{{ id }}-results" aria-describedby="{{ id }}-hint" aria-expanded="false" data-strain-input>
+    <div id="{{ id }}-results" class="strain-suggestions" role="listbox" aria-label="{{ _('Sortenvorschläge') }}" hidden></div>
+    <small id="{{ id }}-hint" data-strain-hint role="status">{{ _('Packungsnamen eingeben oder eine vorhandene Sorte wählen.') if id == 'manual-name' else _('Wähle ein Profil aus der lokalen Suche.') }}</small>
+  </div>
+  <div class="profile-preview" data-profile-preview hidden aria-live="polite"></div>
+  <div hidden data-profile-credit>{{ credit() }}</div>
+{% endmacro %}
+
+{% macro credit() %}
+  <a class="profile-credit" href="https://github.com/Shannon-Goddard/ci-strains-pro" target="_blank" rel="noopener noreferrer">CI-Strains-Pro · Shannon Goddard · CC BY 4.0</a>
+{% endmacro %}

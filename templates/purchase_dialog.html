@@ -1,0 +1,53 @@
+<dialog class="sheet" id="purchase-dialog" aria-labelledby="add-title" {% if purchase_form or request.args.get('ansicht') == 'kauf' %}open data-auto-open="true"{% endif %}>
+  <header><h2 id="add-title">{{ _('Kauf erfassen') }}</h2>{{ forms.close() }}</header>
+  <div class="inside">
+    {% if purchase_form %}{% for category, message in messages %}<p class="notice {{ category }}" role="alert">{{ message }}</p>{% endfor %}{% endif %}
+    {% set selection = namespace(value=purchase_form.get('strain_choice', 'manual'), valid=false, name=purchase_form.get('manual_name', '') or purchase_form.get('q', q if q else '')) %}
+    {% if not purchase_form and request.args.get('ansicht') == 'kauf' %}
+      {% for strain in strains if strain.id|string == request.args.get('sorte') %}
+        {% set selection.name = strain.name %}{% set selection.value = 'existing:' ~ strain.id %}
+      {% endfor %}
+    {% endif %}
+    {% if selection.value == 'manual' or selection.value.startswith('ci:') %}{% set selection.valid = true %}{% endif %}
+    {% for strain in strains %}{% if selection.value == 'existing:' ~ strain.id|string %}{% set selection.valid = true %}{% endif %}{% endfor %}
+    {% for result in results %}{% if selection.value == 'catalog:' ~ result.provider_id|string %}{% set selection.valid = true %}{% endif %}{% endfor %}
+    {% if selection.value and not selection.valid %}{% set selection.value = 'manual' %}{% set selection.name = purchase_form.get('manual_name', '') or purchase_form.get('q', q if q else '') %}{% endif %}
+    {% for strain in strains %}{% if selection.value == 'existing:' ~ strain.id|string %}{% set selection.name = strain.name %}{% endif %}{% endfor %}
+    {% for result in results %}{% if selection.value == 'catalog:' ~ result.provider_id|string %}{% set selection.name = result.name %}{% endif %}{% endfor %}
+    <form class="purchase-form fields" method="post" action="/purchases" data-today="{{ today }}" data-suggestions-url="{{ url_for('strain_suggestions') }}">
+      {{ forms.csrf() }}
+      {{ picker('manual-name', _('Sorte'), selection.name, purchase_form.get('q',q), selection.value or 'manual') }}
+      <div class="type-choice">
+        <label>{{ _('Sortentyp') }}<select name="strain_type">
+          <option value="">{{ _('Automatisch') }}</option>
+          {% for key, label in strain_types.items() %}<option value="{{ key }}" {% if purchase_form.get('strain_type') == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select></label>
+      </div>
+      {{ lookup() }}
+      {{ forms.purchase_fields() }}
+      <div class="batch-choice">
+        <small data-new-batch>{{ _('Für diesen Kauf wird eine neue Charge angelegt.') }}</small>
+        <label class="reuse-batch" hidden>
+          <input type="checkbox" name="reuse_batch" value="1" aria-controls="existing-batch"
+                 {% if purchase_form.get('reuse_batch') == '1' %}checked{% endif %}>
+          {{ _('Bestehende Charge übernehmen') }}
+        </label>
+        <label hidden>{{ _('Charge') }}
+          <select id="existing-batch" name="batch_id" disabled required
+                  data-initial="{{ purchase_form.get('batch_id', '') }}"></select>
+          <small>{{ _('Bewertung und Wirkstoffwerte gelten für die gesamte Charge.') }}</small>
+        </label>
+      </div>
+      <details class="fold optional-details" {% if purchase_form %}open{% endif %}>
+        <summary>{{ _('Charge und Wirkstoffe') }}</summary>
+        <div class="fields">
+          <label>{{ _('Chargennummer') }}<input name="batch_code" maxlength="80" autocomplete="off" value="{{ purchase_form.get('batch_code','') }}" placeholder="{{ _('Automatisch') }}"></label>
+          <small data-batch-note>{{ _('Leer lassen für eine neue Nummer oder die Nummer der Packung eintragen.') }}</small>
+          {{ forms.strength(purchase_form.get('thc_percent',''), purchase_form.get('cbd_percent','')) }}
+        </div>
+      </details>
+      <button class="btn">{{ _('Kauf speichern') }}</button>
+    </form>
+  </div>
+</dialog>
+<script type="application/json" id="batch-data">{{ batches|tojson }}</script>

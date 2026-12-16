@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123e31">
+  <title>Stashbook · {{ _('Server nicht erreichbar') }}</title>
+  <style>
+    body { background: #123e31; color: #fff; font: 1rem/1.5 system-ui, sans-serif; display: grid; min-height: 100vh; min-height: 100dvh; margin: 0; place-items: center; }
+    main { padding: 24px; max-width: 24rem; }
+    strong { color: #cde59a; font-size: 1.3rem; }
+    h1 { font-size: 1.7rem; line-height: 1.2; }
+    a { display: inline-block; font-weight: 600; color: #123e31; background: #cde59a; text-decoration: none; padding: 12px 18px; border-radius: 9px; }
+  </style>
+</head>
+<body>
+  <main>
+    <strong>stashbook</strong>
+    <h1>{{ _('Server nicht erreichbar') }}</h1>
+    <p>{{ _('Prüfe deine Verbindung und ob Stashbook auf dem Server läuft. Sobald der Server erreichbar ist, kannst du deinen Bestand wieder öffnen.') }}</p>
+    <a href="">{{ _('Erneut versuchen') }}</a>
+  </main>
+</body>
+</html>

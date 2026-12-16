@@ -1,0 +1,279 @@
+{% from 'icons.html' import icon %}
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% include 'app_head.html' %}
+  <script defer src="{{ url_for('static', filename='i18n.js') }}"></script>
+  <title>Stashbook · {{ _('Statistiken') }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='statistics.css') }}">
+  <script defer src="{{ url_for('static', filename='statistics.js') }}"></script>
+</head>
+<body>
+  <a class="skip-link" href="#inhalt">{{ _('Zum Inhalt springen') }}</a>
+  {% include 'header.html' %}
+
+  {% macro quantity(amount, unit=weight_unit) %}
+    {% if amount is not none %}{{ amount|weight }} <small>{{ unit }}</small>{% else %}–{% endif %}
+  {% endmacro %}
+  {% macro rate(amount, total, count) %}
+    {% if amount == 0 and total and count %}&lt; {{ settings.unit.amount(1) }} <small>{{ daily_unit }}</small>{% else %}{{ quantity(amount, daily_unit) }}{% endif %}
+  {% endmacro %}
+  {% macro value(amount, unit=currency) %}
+    {% if amount is not none %}{{ amount|rate_text if unit == price_unit else amount|money }} <small>{{ unit }}</small>{% else %}–{% endif %}
+  {% endmacro %}
+  {% macro tenths(n) -%}
+    {{ ('%d,%d'|format(n // 10, n % 10))|local_number }}
+  {%- endmacro %}
+  {% macro card(label, amount, note='') %}
+    <article class="dash-card"><span>{{ label }}</span><strong>{{ amount }}</strong>{% if note %}<small>{{ note }}</small>{% endif %}</article>
+  {% endmacro %}
+  {% macro ranking(rows, title, relative=true) %}
+    <section class="dash-panel"><h2>{{ title }}</h2>
+      {% if rows %}<ul class="dash-ranking">
+        {% set highest = rows|map(attribute='amount_mg')|reject('none')|max|default(0) %}
+        {% for row in rows %}
+          {% set share = row.amount_mg * 100 / consumption_mg if relative and consumption_mg else 0 %}
+          {% set bar = share if relative else (row.amount_mg or 0) * 100 / (highest or 1) %}
+          <li>
+            <div><span>{{ row.name|default(row.label) }}</span><strong>{{ quantity(row.amount_mg, weight_unit if relative else daily_unit) }}{% if relative %}<small> · {{ ('%g'|format(share|round(1)))|replace('.', ',')|local_number }} %</small>{% endif %}</strong></div>
+            {% if row.amount_mg is not none %}<span class="dash-rank-track" aria-hidden="true"><i style="width:{{ bar }}%"></i></span>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>{% else %}<p class="dash-note">{{ _('Kein Verbrauch im Zeitraum gebucht.') }}</p>{% endif %}
+    </section>
+  {% endmacro %}
+  {% macro chart_panel() %}
+    <section class="dash-panel" aria-labelledby="consumption-chart-title" data-stat-interactive>
+      <div class="dash-section-head">
+        <h2 id="consumption-chart-title">{{ _('Verbrauch im Zeitverlauf') }}</h2>
+        <nav class="dash-segment" aria-label="{{ _('Diagramm gruppieren') }}">
+          {% for key, label in [('tag', _('Tage')|capitalize), ('woche', _('Wochen')), ('monat', _('Monate'))] %}
+            <a href="{{ stats_url(einheit=key) }}"{% if interval == key %} aria-current="true"{% endif %}>{{ label }}</a>
+          {% endfor %}
+        </nav>
+      </div>
+      {% if chart_max %}
+        <div class="dash-chart" data-chart>
+          <div class="dash-scale" aria-hidden="true"><span>{{ chart_max|weight }} {{ weight_unit }}</span><span>0 {{ weight_unit }}</span></div>
+          <div class="dash-plot">
+            <canvas class="dash-trend" aria-hidden="true"></canvas>
+            <div class="dash-columns" style="--columns:{{ chart|length }}">
+              {% for item in chart %}
+                {% set detail %}{{ item.date_label }} · {% if item.amount_mg %}{{ item.amount_mg|weight }} {{ weight_unit }} {{ _('verbraucht') }}{% elif item.recorded %}{{ _('Kein Verbrauch gebucht') }}{% else %}{{ _('Vor Beginn der Erfassung') }}{% endif %}{% if item.rolling is not none %} · {{ _('Gleitendes Ø') }} {{ item.rolling|weight }} {{ daily_unit }}{% endif %}{% endset %}
+                <button type="button" class="dash-column" aria-label="{{ detail }}" title="{{ detail }}" data-stat-detail="{{ detail }}"{% if item.line is not none %} data-line="{{ item.line }}"{% endif %}>
+                  <span class="dash-bar{% if not item.recorded %} dash-bar-before{% endif %}" style="height:{{ item.height }}%"></span>
+                </button>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="dash-chart-dates"><span>{{ chart[0].label }}</span>{% if chart|length > 1 %}<span>{{ chart[-1].label }}</span>{% endif %}</div>
+        </div>
+        {% if interval == 'tag' %}<p class="dash-note dash-line-key">{{ _('Gleitendes Ø über bis zu 7 Tage seit Erfassungsbeginn') }}</p>{% endif %}
+      {% else %}<p class="dash-note">{{ _('Kein Verbrauch im dargestellten Abschnitt gebucht.') }}</p>{% endif %}
+      {% if tab == 'konsum' and tracked_days %}
+        <div class="free-history">
+          <div class="dash-section-head">
+            <h3>{{ _('Konsumfreie Tage') }}</h3>
+            <span>{{ free_days }} {{ _('von') }} {{ tracked_days }} · {{ tenths(free_share) }} %</span>
+          </div>
+          <p class="dash-note">{{ _('Gezählt werden Tage ohne gebuchten Verbrauch ab der ersten Buchung. Fehlende Einträge können den Wert erhöhen.') }}</p>
+          <div class="dash-columns" style="--columns:{{ chart|length }}">
+            {% for item in chart %}
+              {% set detail %}{{ item.date_label }} · {% if item.recorded %}{{ _('Konsumfreie Tage') }} {{ item.free_days }} {{ _('von') }} {{ item.tracked_days }}{% else %}{{ _('Vor Beginn der Erfassung') }}{% endif %}{% endset %}
+              <button type="button" class="dash-column{% if not item.recorded %} day-before{% endif %}" aria-label="{{ detail }}" title="{{ detail }}" data-stat-detail="{{ detail }}">
+                {% if item.recorded %}<span style="height:{{ item.free_days * 100 / item.tracked_days }}%"></span>{% endif %}
+              </button>
+            {% endfor %}
+          </div>
+          <div class="dash-chart-dates"><span>{{ chart[0].label }}</span>{% if chart|length > 1 %}<span>{{ chart[-1].label }}</span>{% endif %}</div>
+          <div class="dash-calendar-key"><span class="free-key">{{ _('Kein Verbrauch gebucht') }}</span><span class="day-0">{{ _('Verbrauch gebucht') }}</span><span class="day-before">{{ _('Vor Erfassung') }}</span></div>
+        </div>
+      {% elif tab == 'konsum' %}<p class="dash-note">{{ _('Konsumfreie Tage') }} · {{ _('Keine erfassten Tage') }}</p>{% endif %}
+      <p class="dash-detail" data-stat-output aria-live="polite" hidden></p>
+      {% if chart_pages > 1 %}
+        <nav class="dash-pagination" aria-label="{{ _('Diagrammabschnitt') }}">
+          {% if chart_page < chart_pages %}<a href="{{ stats_url(einheit=interval, seite=chart_page + 1) }}">← {{ _('Älter') }}</a>{% endif %}
+          <span>{{ chart_page }} {{ _('von') }} {{ chart_pages }}</span>
+          {% if chart_page > 1 %}<a href="{{ stats_url(einheit=interval, seite=chart_page - 1) }}">{{ _('Neuer') }} →</a>{% endif %}
+        </nav>
+      {% endif %}
+    </section>
+  {% endmacro %}
+  {% macro history() %}
+    <section class="dash-panel">
+      <div class="dash-section-head">
+        <h2>{{ _('Buchungsverlauf') }}</h2>
+        <nav class="dash-segment" aria-label="{{ _('Buchungsart') }}">
+          {% for key, label in [('alle', _('Alle')), ('purchase', _('Käufe')), ('consumption', _('Verbrauch')), ('loss', _('Schwund')), ('stocktake', _('Inventur'))] %}
+            <a href="{{ stats_url(buchung=key) }}#verlauf"{% if event_kind == key %} aria-current="true"{% endif %}>{{ label }}</a>
+          {% endfor %}
+        </nav>
+      </div>
+      <div id="verlauf">
+        {% for item in events %}
+          <article class="dash-event">
+            <time datetime="{{ item.date }}{% if item.booked_at %}T{{ item.booked_at }}{% endif %}">{{ item.date|local_date }}{% if item.booked_at %} · {{ item.booked_at }}{% endif %}</time>
+            <span class="dash-event-kind {{ item.kind }}">{{ {'purchase':_('Kauf'), 'consumption':_('Verbrauch'), 'loss':_('Schwund'), 'stocktake':_('Inventur')}[item.kind] }}</span>
+            <strong>{{ item.strain_name }}</strong>
+            <span>{{ '+' if item.kind == 'purchase' or (item.kind == 'stocktake' and item.amount_mg > 0) else '−' }}{{ item.amount_mg|abs|weight }} {{ weight_unit }}</span>
+            {% if item.kind == 'stocktake' %}<small>{{ _('Kauf') }} #{{ item.purchase_id }} · {{ item.previous_mg|weight }} → {{ item.counted_mg|weight }} {{ weight_unit }}</small>{% endif %}
+            {% if item.kind == 'purchase' %}<small>{{ value(item.price_cents) }}{% if item.shop %} · {{ item.shop }}{% endif %}</small>{% endif %}
+          </article>
+        {% else %}
+          <p class="dash-note">{{ _('Keine passenden Buchungen im Zeitraum.') }}</p>
+        {% endfor %}
+      </div>
+    </section>
+  {% endmacro %}
+
+  <main id="inhalt" class="statistics-page dash">
+    <div class="dash-title">
+      <h1>{{ _('Statistiken') }}</h1>
+      {% if review %}<span>{{ _('Stand') }} {{ today|local_date }}</span>
+      {% else %}<span>{{ start|local_date }} – {{ end|local_date }}</span>{% endif %}
+    </div>
+    <nav class="dash-tabs" aria-label="{{ _('Statistikbereiche') }}">
+      {% for key, label in tabs.items() %}
+        <a href="{{ stats_url(ansicht=key) }}"{% if tab == key %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    {% if not review %}
+    <div class="dash-filters">
+      <nav class="dash-segment" aria-label="{{ _('Zeitraum wählen') }}">
+        {% for key, label in [('7', _('7 Tage')), ('30', _('30 Tage')), ('gesamt', _('Gesamt'))] %}
+          <a href="{{ stats_url(zeitraum=key) }}"{% if period == key %} aria-current="true"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+      <details class="dash-custom"{% if period == 'frei' %} open{% endif %}>
+        <summary>{{ _('Eigener Zeitraum') }}</summary>
+        <form action="{{ url_for('statistics') }}" method="get">
+          <input type="hidden" name="ansicht" value="{{ tab }}">
+          <input type="hidden" name="zeitraum" value="frei">
+          <label>{{ _('Von') }} <input type="date" name="von" value="{{ start.isoformat() }}" max="{{ today.isoformat() }}" required></label>
+          <label>{{ _('Bis') }} <input type="date" name="bis" value="{{ end.isoformat() }}" max="{{ today.isoformat() }}" required></label>
+          <button type="submit" class="button button-small">{{ _('Anwenden') }}</button>
+        </form>
+      </details>
+    </div>
+
+    {% endif %}
+
+    {% if review %}
+      {% include "statistics_review.html" %}
+    {% elif tab == 'uebersicht' %}
+      <div class="dash-cards dash-overview">
+        {% if tracked_days == 1 %}
+          {% set days_note = _('{used} von 1 erfassten Tag', used=consumption_days) %}
+        {% elif tracked_days %}
+          {% set days_note = _('{used} von {days} erfassten Tagen', used=consumption_days, days=tracked_days) %}
+        {% else %}
+          {% set days_note = _('Keine erfassten Tage') %}
+        {% endif %}
+        {{ card(_('Verbrauch'), quantity(consumption_mg), days_note) }}
+        {{ card(_('Ø pro Kalendertag'), rate(average_mg, consumption_mg, tracked_days)) }}
+        {{ card(_('Ø pro Konsumtag'), rate(per_consumption_day, consumption_mg, consumption_days)) }}
+        {{ card(_('Restbestand heute'), quantity(stock)) }}
+        {% set remaining %}{% if stock == 0 %}0 <small>{{ _('Tage') }}</small>{% elif coverage.coverage is none %}–{% elif coverage.coverage == 0 %}&lt; 1 <small>{{ _('Tag') }}</small>{% else %}{{ coverage.coverage }} <small>{{ _('Tag') if coverage.coverage == 1 else _('Tage') }}</small>{% endif %}{% endset %}
+        {% set basis %}{{ rate(coverage.average, coverage.consumed, coverage.days) }} · {{ coverage.days }} {{ _('Kalendertag') if coverage.days == 1 else _('Kalendertage') }}{% endset %}
+        {{ card(_('Reichweite heute'), remaining, basis if coverage.coverage is not none else _('Bei gebuchtem Verbrauch berechenbar')) }}
+        {{ card(_('Verbrauchskosten'), value(consumption_cost)) }}
+      </div>
+
+      {% if comparison %}
+        <p class="dash-comparison">
+          {% if comparison.delta %}{{ '+' if comparison.delta > 0 else '−' }}{{ comparison.delta|abs|weight }} {{ weight_unit }} {{ _('gegenüber dem vorherigen gleich langen Zeitraum') }}{% else %}{{ _('Gleicher Verbrauch wie im vorherigen gleich langen Zeitraum') }}{% endif %}
+          <span> · {{ _('Vorher') }} {{ comparison.previous|weight }} {{ weight_unit }}</span>
+        </p>
+      {% elif period != 'gesamt' %}<p class="dash-note dash-comparison">{{ _('Ein Vergleich erscheint, sobald beide Zeiträume vollständig in deiner Erfassung liegen.') }}</p>{% endif %}
+      {% if budget %}{% include "statistics_budget.html" %}{% endif %}
+      {{ chart_panel() }}
+      {{ history() }}
+    {% elif tab == 'konsum' %}
+      <div class="dash-split">
+        <section class="dash-panel" data-stat-interactive>
+          <div class="dash-section-head"><h2>{{ _('Konsumkalender') }}</h2></div>
+          <nav class="dash-pagination dash-calendar-nav" aria-label="{{ _('Kalendermonat') }}">
+            {% if previous_month %}<a href="{{ stats_url(monat=previous_month) }}">← {{ _('Früher') }}</a>{% endif %}
+            <strong>{{ month|local_date('month') }}</strong>
+            {% if next_month %}<a href="{{ stats_url(monat=next_month) }}">{{ _('Später') }} →</a>{% endif %}
+          </nav>
+          <div class="dash-calendar">
+            {% for label in weekday_labels %}<span class="dash-weekday">{{ label }}</span>{% endfor %}
+            {% for day in calendar %}
+              {% if day %}
+                {% set level = ((day.amount * 4 / calendar_max)|round(0, 'ceil')|int) if day.amount and calendar_max else 0 %}
+                {% set detail %}{{ day.date|local_date }} · {% if day.amount %}{{ day.amount|weight }} {{ weight_unit }} {{ _('verbraucht') }}{% elif day.recorded %}{{ _('Kein Verbrauch gebucht') }}{% else %}{{ _('Vor Beginn der Erfassung') }}{% endif %}{% endset %}
+                <button type="button" class="dash-day day-{{ level }}{% if not day.recorded %} day-before{% endif %}" title="{{ detail }}" aria-label="{{ detail }}" data-stat-detail="{{ detail }}">{{ day.date.day }}</button>
+              {% else %}<span></span>{% endif %}
+            {% endfor %}
+          </div>
+          <p class="dash-calendar-key"><span class="day-before">{{ _('Vor Erfassung') }}</span><span class="day-0">{{ _('Ohne Buchung') }}</span><span class="day-3">{{ _('Verbrauch gebucht') }}</span></p>
+          <p class="dash-detail" data-stat-output aria-live="polite" hidden></p>
+        </section>
+        {{ ranking(weekdays, _('Durchschnitt nach Wochentag'), false) }}
+      </div>
+      {{ chart_panel() }}
+    {% elif tab == 'sorten' %}
+      <div class="dash-split">
+        {{ ranking(strain_consumption, _('Verbrauch nach Sorte')) }}
+        <div>
+          {% if type_consumption %}
+            {% set arc = namespace(start=0, segments=[]) %}
+            {% for row in type_consumption %}
+              {% set finish = arc.start + row.amount_mg * 100 / consumption_mg %}
+              {% set arc.segments = arc.segments + ['var(--rank-' ~ loop.index ~ ') ' ~ arc.start ~ '% ' ~ finish ~ '%'] %}
+              {% set arc.start = finish %}
+            {% endfor %}
+            <div class="dash-ring-panel"><div class="dash-ring" style="--segments:{{ arc.segments|join(',') }}" aria-hidden="true"></div></div>
+          {% endif %}
+          {{ ranking(type_consumption, _('Verbrauch nach Sortentyp')) }}
+          <p class="dash-note">{{ _('Die Statistik verwendet den aktuell im Bestand hinterlegten Typ.') }}</p>
+        </div>
+      </div>
+      {% include "statistics_strains.html" %}
+    {% elif tab == 'finanzen' %}
+      <div class="dash-cards dash-overview">
+        {{ card(_('Ausgaben für Einkäufe'), value(spending_cents)) }}
+        {{ card(_('Kosten pro Tag'), value(daily_spending), span ~ ' ' ~ (_('Kalendertag') if span == 1 else _('Kalendertage'))) }}
+        {{ card(_('Verbrauchskosten'), value(consumption_cost)) }}
+        {{ card(_('Wert des Schwunds'), value(loss_cost), (loss_mg|weight) ~ ' ' ~ _('{unit} Schwund', unit=weight_unit)) }}
+        {{ card(_('Ø Einkaufspreis'), value(average_price, price_unit)) }}
+        {{ card(_('Wert des Restbestands heute'), value(stock_value)) }}
+      </div>
+      <p class="dash-note">{{ _('Verbrauch, Schwund und Restwert werden anteilig zum Preis des jeweiligen Einkaufs berechnet.') }}</p>
+      {% include "statistics_budget.html" %}
+      <section class="dash-panel">
+        <h2>{{ _('Kosten nach Monat') }}</h2>
+        {% if monthly_costs %}
+          <table class="dash-finance">
+            <thead><tr><th scope="col">{{ _('Monat') }}</th><th scope="col">{{ _('Ausgaben') }}</th><th scope="col">{{ _('Verbrauch') }}</th><th scope="col">{{ _('Schwund') }}</th></tr></thead>
+            <tbody>{% for key, spending, consumed, loss in monthly_costs %}
+              <tr><th scope="row">{{ key|local_date('month') }}</th><td>{{ value(spending) }}</td><td>{{ value(consumed) }}</td><td>{{ value(loss) }}</td></tr>
+            {% endfor %}</tbody>
+          </table>
+        {% else %}<p class="dash-note">{{ _('Keine Buchungen im Zeitraum.') }}</p>{% endif %}
+      </section>
+      <section class="dash-panel">
+        <h2>{{ _('Ausgaben nach Kaufort') }}</h2>
+        {% if origins %}
+          <table class="dash-finance">
+            <thead><tr><th scope="col">{{ _('Kaufort') }}</th><th scope="col">{{ _('Ausgaben') }}</th><th scope="col">Ø {{ _('Sorten') }}</th><th scope="col">Ø {{ _('Chargen') }}</th></tr></thead>
+            <tbody>{% for shop in origins %}
+              <tr><th scope="row">{{ shop.name or _('Ohne Kaufort') }}</th><td>{{ value(shop.spent) }}</td>
+                {% for score, count in [(shop.strain_average, shop.strains|length), (shop.batch_average, shop.batches|length)] %}
+                  <td>{% if count %}{{ tenths(score) }} ★ <small>({{ count }})</small>{% else %}–{% endif %}</td>
+                {% endfor %}
+              </tr>
+            {% endfor %}</tbody>
+          </table>
+          <p class="dash-note">{{ _('Jede bewertete Sorte und Charge zählt einmal pro Kaufort. Die Anzahl steht in Klammern.') }}</p>
+        {% else %}<p class="dash-note">{{ _('Keine Einkäufe im Zeitraum.') }}</p>{% endif %}
+      </section>
+    {% endif %}
+  </main>
+
+</body>
+</html>

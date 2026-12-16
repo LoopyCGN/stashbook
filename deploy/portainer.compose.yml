@@ -1,0 +1,14 @@
+services:
+  stashbook:
+    # Local-first default. For GHCR, set GHCR_IMAGE, IMAGE_TAG, and
+    # PULL_POLICY=always (or use portainer.ghcr.compose.yml).
+    image: "${GHCR_IMAGE:-stashbook}:${IMAGE_TAG:-local}"
+    pull_policy: "${PULL_POLICY:-never}"
+    restart: unless-stopped
+    environment:
+      CANNALIB_API_KEY: "${CANNALIB_API_KEY:-}"
+      STASHBOOK_SECRET: "${STASHBOOK_SECRET:-}"
+    ports:
+      - "${STASHBOOK_BIND_IP:-127.0.0.1}:${STASHBOOK_PORT:-8080}:8080"
+    volumes:
+      - "${STASHBOOK_DATA_DIR:-/opt/stashbook/data}:/app/instance"

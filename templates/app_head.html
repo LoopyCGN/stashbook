@@ -1,0 +1,22 @@
+  <meta name="theme-color" content="#fafbf8">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='mark.svg') }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='app/icon-180.png') }}">
+  <meta name="apple-mobile-web-app-title" content="Stashbook">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  {% for width, height, scale in [(375,667,2),(375,812,3),(414,896,2),(414,896,3),(390,844,3),(393,852,3),(402,874,3),(428,926,3),(430,932,3),(440,956,3)] %}
+    <link rel="apple-touch-startup-image" media="(device-width: {{ width }}px) and (device-height: {{ height }}px) and (-webkit-device-pixel-ratio: {{ scale }}) and (orientation: portrait)"
+          href="{{ url_for('static', filename='app/start-' ~ (width * scale) ~ 'x' ~ (height * scale) ~ '.png') }}">
+  {% endfor %}
+  {% if request.is_secure %}
+    <link rel="manifest" href="{{ url_for('static', filename='app/stashbook.webmanifest') }}">
+  {% endif %}
+  <script src="{{ url_for('static', filename='theme.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='install.js') }}"></script>
+  {% if g.profiles_enabled %}
+    <script defer src="{{ url_for('static', filename='profile-session.js') }}"
+            data-login="{{ g.session_tag|default('') }}" data-minutes="{{ g.profile.minutes|default(0, true) }}"></script>
+  {% endif %}
+  {% if g.app_protected %}
+    <script defer src="{{ url_for('static', filename='app-session.js') }}" data-tag="{{ g.app_tag|default('') }}"></script>
+  {% endif %}

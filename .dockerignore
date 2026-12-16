@@ -1,0 +1,32 @@
+# The image is assembled from an explicit allow-list.  In particular, do not
+# send the SQLite databases, tests, virtualenv, or other local files to the
+# Docker daemon.
+*
+!Dockerfile
+!.dockerignore
+!access.py
+!app.py
+!backups.py
+!catalog_lookup.py
+!database.py
+!maintenance.py
+!preferences.py
+!profile_store.py
+!profiles.py
+!reports.py
+!settings.py
+!sortenbuch.py
+!statistics_view.py
+!strain_provider.py
+!transfers.py
+!LICENSE
+!requirements.txt
+!i18n/
+!i18n/*.py
+!i18n/*.json
+!templates/
+!templates/**
+!static/
+!static/**
+!data/
+!data/**

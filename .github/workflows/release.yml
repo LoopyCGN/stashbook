@@ -1,0 +1,101 @@
+name: Release image
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Verify release
+        run: |
+          python -m pip install -r requirements.txt
+          python -m unittest discover -s tests -v
+          test "v$(python -c 'from maintenance import VERSION; print(VERSION)')" = "$GITHUB_REF_NAME"
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Lowercase image owner
+        id: image
+        env:
+          OWNER: ${{ github.repository_owner }}
+        shell: bash
+        run: echo "owner=${OWNER,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract image metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ steps.image.outputs.owner }}/stashbook
+          tags: |
+            type=ref,event=tag
+            type=raw,value=stable
+          flavor: latest=false
+
+      - name: Build and push multi-architecture image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          platforms: linux/amd64,linux/arm64
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+      - name: Verify published platforms and stable tag
+        env:
+          IMAGE: ghcr.io/${{ steps.image.outputs.owner }}/stashbook
+        run: |
+          docker buildx imagetools inspect "$IMAGE:$GITHUB_REF_NAME" --raw > "$RUNNER_TEMP/version.json"
+          docker buildx imagetools inspect "$IMAGE:stable" --raw > "$RUNNER_TEMP/stable.json"
+          cmp "$RUNNER_TEMP/version.json" "$RUNNER_TEMP/stable.json"
+          jq -e '[.manifests[].platform | select(.os == "linux") | .architecture] | contains(["amd64","arm64"])' "$RUNNER_TEMP/version.json"
+
+      - name: Attach Docker images to the draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMAGE: ghcr.io/${{ steps.image.outputs.owner }}/stashbook
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/images"
+          cd "$RUNNER_TEMP/images"
+          for arch in amd64 arm64; do
+            digest=$(jq -er --arg arch "$arch" '.manifests[] | select(.platform.os=="linux" and .platform.architecture==$arch) | .digest' "$RUNNER_TEMP/version.json")
+            docker pull --platform "linux/$arch" "$IMAGE@$digest"
+            docker tag "$IMAGE@$digest" "stashbook:$GITHUB_REF_NAME"
+            test "$(docker image inspect "stashbook:$GITHUB_REF_NAME" --format '{{.Architecture}}')" = "$arch"
+            docker image save "stashbook:$GITHUB_REF_NAME" | gzip -1 > "stashbook-$GITHUB_REF_NAME-linux-$arch.tar.gz"
+          done
+          sha256sum *.tar.gz > SHA256SUMS
+          if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "Stashbook $GITHUB_REF_NAME" --notes "Stashbook $GITHUB_REF_NAME"
+          fi
+          test "$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
+          gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber *.tar.gz SHA256SUMS

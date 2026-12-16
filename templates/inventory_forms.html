@@ -1,0 +1,139 @@
+{% macro csrf() %}<input type="hidden" name="settings_revision" value="{{ settings.revision }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">{% endmacro %}
+{% macro close() %}<a class="dismiss" href="/#bestand" data-dismiss aria-label="{{ _('Schließen') }}">×</a>{% endmacro %}
+{% macro delete(url, label, confirmation) %}
+  <form method="post" action="{{ url }}" data-confirm="{{ confirmation }}">
+    {{ csrf() }}
+    <noscript><label><input type="checkbox" name="confirm" value="yes" required> {{ _('Löschen bestätigen') }}</label></noscript>
+    <button class="danger" type="submit">{{ label }}</button>
+  </form>
+{% endmacro %}
+{% macro strength(thc, cbd) %}
+  <div class="pair">
+    <label>THC (%)<input name="thc_percent" inputmode="decimal" value="{{ thc }}" placeholder="{{ _('Optional') }}"></label>
+    <label>CBD (%)<input name="cbd_percent" inputmode="decimal" value="{{ cbd }}" placeholder="{{ _('Optional') }}"></label>
+  </div>
+{% endmacro %}
+{% macro stored_at(lot) -%}
+  {% if settings.storage_enabled and lot.storage %} · {{ _('Lagerort') }} {{ lot.storage }}{% endif %}
+{%- endmacro %}
+{% macro booking_fields(field, day, clock, new=false) %}
+  <label>{{ _('Kaufdatum') if field == 'purchased_on' else _('Datum') }}<input type="date" name="{{ field }}" value="{{ day }}" required></label>
+  <label>{{ _('Uhrzeit') }}<input type="time" name="booked_at" value="{{ clock or '' }}" {% if new %}data-now{% endif %}></label>
+{% endmacro %}
+{% macro purchase_fields(lot=none) %}
+  {% set total = lot or purchase_form.get('price_mode') == 'total' %}
+  <div class="pair booking">
+    <label>{{ _('Menge') }} ({{ weight_unit }})<input name="grams" inputmode="decimal" data-purchase-grams value="{{ lot.amount_mg|weight if lot else purchase_form.get('grams','') }}" placeholder="{{ settings.unit.amount(3500) }}" required></label>
+    {{ booking_fields('purchased_on', lot.purchased_on if lot else purchase_form.get('purchased_on',today),
+                      lot.booked_at if lot else purchase_form.get('booked_at'), not lot and not purchase_form) }}
+  </div>
+  <div class="pricing">
+    <label>{{ _('Preisangabe') }}<select name="price_mode">
+      <option value="unit" {% if not total %}selected{% endif %}>{{ _('Pro {unit}', unit=_(settings.unit.label) if lang == 'de' else _(settings.unit.label)|lower) }}</option>
+      <option value="total" {% if total %}selected{% endif %}>{{ _('Gesamtpreis') }}</option>
+    </select></label>
+    <label>{{ _('Einzelpreis') }} ({{ price_unit }})<input name="price_per_gram" inputmode="decimal" value="{{ '' if lot else purchase_form.get('price_per_gram','') }}" placeholder="{{ '0,00'|local_number }}"></label>
+    <label>{{ _('Gesamtpreis') }} ({{ currency }})<input name="price" inputmode="decimal" value="{{ lot.price_cents|money if lot else purchase_form.get('price','') }}" placeholder="{{ '0,00'|local_number }}"></label>
+  </div>
+  {% if settings.storage_enabled %}
+    <label>{{ _('Lagerort') }}<input name="storage" maxlength="100" list="storage-places" autocomplete="off"
+           value="{{ lot.storage if lot else purchase_form.get('storage', '') }}" placeholder="{{ _('Optional') }}"></label>
+  {% endif %}
+  {% set place = lot.shop if lot else purchase_form.get('shop','') %}
+  {% set place_id = 'shop-' ~ lot.id if lot else 'shop-new' %}
+  <div class="shop-field">
+    <label for="{{ place_id }}">{{ _('Kaufort') }}</label>
+    {% if shops %}
+      <select id="{{ place_id }}-list" data-shop-list hidden>
+        <option value="">{{ _('Kaufort auswählen (optional)') }}</option>
+        <option value="" data-new-shop>＋ {{ _('Neuen Kaufort eingeben') }}</option>
+      </select>
+    {% endif %}
+    <input id="{{ place_id }}" name="shop" list="shops" autocomplete="off" maxlength="500"
+           value="{{ place }}" aria-label="{{ _('Kaufort') }}" placeholder="{{ _('Optional') }}">
+  </div>
+{% endmacro %}
+{% macro count_link(lot) %}
+  <a class="jump" href="?ansicht=inventur-{{ lot.id }}#stocktake-{{ lot.id }}" data-open="stocktake-{{ lot.id }}" aria-haspopup="dialog">{{ _('Inventur') }}</a>
+{% endmacro %}
+{% macro count_dialog(lot) %}
+  <dialog class="sheet narrow" id="stocktake-{{ lot.id }}" aria-labelledby="count-title-{{ lot.id }}" {% if request.args.get('ansicht') == 'inventur-' ~ lot.id %}open{% endif %}>
+    <header><h2 id="count-title-{{ lot.id }}">{{ _('Inventur') }}</h2>{{ close() }}</header>
+    <div class="inside">
+      <div>
+        <h3>{{ lot.strain_name }}</h3>
+        <small>{{ _('Kauf') }} #{{ lot.id }} · {{ lot.purchased_on|local_date }}{% if lot.batch_code %} · {{ _('Charge') }} {{ lot.batch_code }}{% endif %}</small>
+        <small>{% if lot.shop %}{{ lot.shop }} · {% endif %}{{ lot.price_cents|unit_price(lot.amount_mg) }} {{ price_unit }}{{ stored_at(lot) }}</small>
+      </div>
+      <form class="fields" action="/purchases/{{ lot.id }}/stocktake" method="post" data-stocktake autocomplete="off">
+        {{ csrf() }}
+        <input type="hidden" name="previous_mg" value="{{ lot.remaining_mg }}">
+        <div class="split">{{ _('Bisheriger Bestand') }} <b>{{ lot.remaining_mg|weight }} {{ weight_unit }}</b></div>
+        <label>{{ _('Gewogener Rest') }} ({{ weight_unit }})
+          <input name="grams" inputmode="decimal" placeholder="0" required>
+        </label>
+        <output aria-live="polite" hidden></output>
+        <small>{{ _('Die Differenz ändert nur den Bestand dieses Kaufs. Der Verbrauch bleibt gleich.') }}</small>
+        <button class="btn">{{ _('Bestand übernehmen') }}</button>
+      </form>
+    </div>
+  </dialog>
+{% endmacro %}
+{% macro event(e, global_list=false) %}
+  {% set purchase = e.reason == 'purchase' %}
+  {% set title = {'purchase':_('Kauf'), 'consumption':_('Verbrauch'),'loss':_('Schwund'), 'stocktake':_('Inventur')}[e.reason] %}
+  <article class="movement {{ e.reason }}">
+    <div><strong>{{ e.strain_name if global_list else title }}</strong>
+      <small>{{ (e.deducted_on if global_list else e.day)|local_date }}{% if e.booked_at %} · {{ e.booked_at }}{% endif %}{% if global_list %} · {{ title }}{% endif %} · {{ _('Kauf') }} #{{ e.id if purchase else e.purchase_id }}{% if e.batch_code %} · {{ e.batch_code }}{% endif %}</small>
+    </div>
+    <div><b>{{ '+' if purchase or (e.reason == 'stocktake' and e.amount_mg > 0) else '−' }}{{ e.amount_mg|abs|weight }} {{ weight_unit }}</b>
+      {% if purchase %}<small>{{ e.price_cents|money }} {{ currency }}</small>
+      {% elif e.reason == 'stocktake' %}
+        <small>{{ e.previous_mg|weight }} → {{ e.counted_mg|weight }} {{ weight_unit }}</small>
+      {% else %}
+        <a href="?buchung={{ e.id }}#correction" data-open="correction" data-id="{{ e.id }}" data-name="{{ e.strain_name }}" data-amount="{{ e.amount_mg|weight }}" data-date="{{ e.deducted_on }}" data-time="{{ e.booked_at or '' }}" data-reason="{{ e.reason }}" data-label="{{ title }}">{{ _('Bearbeiten') }}</a>
+      {% endif %}
+    </div>
+  </article>
+{% endmacro %}
+{% macro edit_deduction(entry) %}
+  <dialog class="sheet narrow" id="correction" aria-labelledby="edit-title" {% if entry %}open{% endif %}>
+    <header><h2 id="edit-title">{{ _('Abzug bearbeiten') }}</h2>{{ close() }}</header>
+    <div class="inside">
+      <h3 data-entry-name>{{ entry.strain_name if entry }}</h3>
+      <form class="fields" action="/deductions/{{ entry.id if entry }}/edit" method="post">
+        {{ csrf() }}
+        <input type="hidden" name="reason" value="{{ entry.reason if entry else 'consumption' }}">
+        <small data-entry-reason>{{ _('Schwund') if entry and entry.reason == 'loss' else _('Verbrauch') }}</small>
+        <div class="pair booking">
+          <label>{{ _('Menge') }} ({{ weight_unit }})<input name="grams" inputmode="decimal" value="{{ entry.amount_mg|weight if entry }}" required></label>
+          {{ booking_fields('deducted_on', entry.deducted_on if entry, entry.booked_at if entry) }}
+        </div>
+        <button class="btn">{{ _('Änderung speichern') }}</button>
+      </form>
+      <details class="fold"><summary>{{ _('Weitere Aktionen') }}</summary>
+        {{ delete('/deductions/' ~ (entry.id if entry else '') ~ '/delete', _('Abzug löschen'), _('Abzug löschen und Bestand wiederherstellen?')) }}
+      </details>
+    </div>
+  </dialog>
+{% endmacro %}
+{% macro manage_lot(lot, sid) %}
+  <details class="fold" id="lot-{{ lot.id }}">
+    <summary>{{ _('Kauf') }} #{{ lot.id }} · {{ lot.purchased_on|local_date }} · {{ lot.amount_mg|weight }} {{ weight_unit }}{% if not lot.remaining_mg %} · {{ _('aufgebraucht') }}{% endif %}</summary>
+    {{ count_link(lot) }}
+    <form class="fields" action="/purchases/{{ lot.id }}/edit" method="post">
+      {{ csrf() }}{{ purchase_fields(lot) }}
+      {% if not lot.batch_id %}{{ strength(lot.thc_bp|percentage, lot.cbd_bp|percentage) }}
+      {% else %}<small>{{ _('THC und CBD über Charge {code} bearbeiten.', code=lot.batch_code) }}</small>{% endif %}
+      <button class="btn">{{ _('Kauf speichern') }}</button>
+    </form>
+    <form class="fields" action="/purchases/{{ lot.id }}/batch" method="post">
+      {{ csrf() }}
+      <label>{{ _('Charge zuordnen') }}<input name="batch_code" list="codes-{{ sid }}" maxlength="80" value="{{ lot.batch_code or '' }}" placeholder="{{ _('Leer lassen für Kauf ohne Charge') }}"></label>
+      <button class="btn secondary">{{ _('Zuordnung speichern') }}</button>
+    </form>
+    <details class="fold"><summary>{{ _('Weitere Aktionen') }}</summary>
+      {{ delete('/purchases/' ~ lot.id ~ '/delete',_('Kauf löschen'),_('Kauf #{id} mit allen Abzügen und Inventuren endgültig löschen?', id=lot.id)) }}
+    </details>
+  </details>
+{% endmacro %}

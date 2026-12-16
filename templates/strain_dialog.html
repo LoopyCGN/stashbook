@@ -1,0 +1,217 @@
+<dialog class="sheet" id="strain-{{ s.id }}" aria-labelledby="name-{{ s.id }}" {% if request.args.get('ansicht') == 'sorte-' ~ s.id %}open{% endif %}>
+  <header><h2 id="name-{{ s.id }}">{{ s.name }}</h2>{{ forms.close() }}</header>
+  <div class="inside">
+    <div class="subline">{{ badge(s) }} {{ facts(s) }} {{ rating_link(s) }}</div>
+    <div class="balance">
+      <div><b>{{ s.remaining_mg|weight }} {{ weight_unit }}</b>{% if current %} {{ _('von') }} {{ s.active_amount_mg|weight }} {{ weight_unit }}{% endif %}</div>
+      <span>{{ s.value_cents|money }} {{ currency }} {{ _('Restwert') }}</span>
+      {{ level(s) }}
+    </div>
+    <div class="actions">{% if current %}{{ deduct(s) }}{% endif %}{{ add(s) }}</div>
+    {% if batches_for_s %}
+      <a class="jump" href="{{ url_for('index', ansicht='chargen', sorte=s.id) }}">{{ _('Chargen vergleichen') }} ({{ batches_for_s|length }}) {{ icon('arrow', 15) }}</a>
+    {% endif %}
+    <div class="switcher" role="group" aria-label="{{ _('Sortendetails') }}">
+      {% for key, title in [('stock',_('Bestand')),('log',_('Verlauf')),('info',_('Sorteninfos')),('manage',_('Verwaltung'))] %}
+        <button type="button" data-tab="{{ key }}" aria-controls="{{ key }}-{{ s.id }}">{{ title }}</button>
+      {% endfor %}
+    </div>
+    <section id="stock-{{ s.id }}" data-panel="stock">
+      <h3>{{ _('Aktive Käufe') }}</h3>
+      {% for group in s.active_groups %}
+        {% if group|length > 1 %}
+          <p class="batch-total">{{ _('Charge') ~ ' ' ~ group[0].batch_code if group[0].batch_code else _('Ohne Charge') }} · {{ group|sum(attribute='remaining_mg')|weight }} {{ weight_unit }} {{ _('in') }} {{ group|length }} {{ _('Käufen') }}</p>
+        {% endif %}
+        {% for lot in group %}
+        <article class="parcel">
+          <div class="split">
+            <strong>{{ _('Charge') ~ ' ' ~ lot.batch_code if lot.batch_code else _('Kauf') ~ ' #' ~ lot.id }}</strong>
+            <b>{{ lot.remaining_mg|weight }} {{ weight_unit }} <small>{{ _('von') }} {{ lot.amount_mg|weight }} {{ weight_unit }}</small></b>
+          </div>
+          <small>{{ lot.purchased_on|local_date }}{% if lot.batch_code %} · {{ _('Kauf') }} #{{ lot.id }}{% endif %}{% if lot.shop %} · {{ lot.shop }}{% endif %}{{ forms.stored_at(lot) }}</small>
+          <div class="subline">
+            <span>{{ lot.price_cents|money }} {{ currency }} · {{ lot.price_cents|unit_price(lot.amount_mg) }} {{ price_unit }}</span>
+            {% if lot.thc_bp is not none %}<span>THC {{ lot.thc_bp|percentage }} %</span>{% endif %}
+            {% if lot.cbd_bp is not none %}<span>CBD {{ lot.cbd_bp|percentage }} %</span>{% endif %}
+          </div>
+          <div class="actions">
+            {% if lot.batch_id %}
+              {% set score = batch_ratings.get(lot.batch_id) %}
+              <a class="rating-link" href="?ansicht=bewertungen-{{ s.id }}#rating-batch-{{ lot.batch_id }}"
+                 data-open="ratings-{{ s.id }}" data-rating-target="rating-batch-{{ lot.batch_id }}" aria-haspopup="dialog">
+                <span class="rating-stars" aria-hidden="true">{{ '★' if score and score.stars else '☆' }}</span>
+                {{ _('Charge') ~ ' ' ~ (score.stars|stars) ~ '/5' if score and score.stars else _('Charge bewerten') }}
+              </a>
+            {% else %}
+              <form action="{{ url_for('set_purchase_batch', purchase_id=lot.id) }}" method="post">
+                {{ forms.csrf() }}
+                <input type="hidden" name="new_batch" value="1">
+                <button class="jump">{{ _('Charge anlegen') }}</button>
+              </form>
+            {% endif %}
+            {{ forms.count_link(lot) }}
+            <button type="button" class="jump" data-jump="lot-{{ lot.id }}">{{ _('Kauf bearbeiten') }}</button>
+            {% if settings.quick_mg or current|length > 1 %}
+              <div class="lot-deductions">
+                {% for mg in settings.quick_amounts %}{{ quick_button(s, lot, mg) }}{% endfor %}
+                {% if current|length > 1 %}{{ deduct(s, lot.id) }}{% endif %}
+              </div>
+            {% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      {% else %}<p>{{ _('Alle Käufe sind aufgebraucht.') if lots else _('Noch keine Käufe erfasst.') }}</p>{% endfor %}
+    </section>
+    <section id="log-{{ s.id }}" data-panel="log">
+      <h3>{{ _('Alle Buchungen') }}</h3>
+      {% for entry in events_by_strain[s.id] %}{{ forms.event(entry) }}{% else %}<p>{{ _('Noch keine Buchungen.') }}</p>{% endfor %}
+    </section>
+    <section id="info-{{ s.id }}" data-panel="info">
+      {% set profile = s.profile %}
+      <div class="profile">
+        <div class="split">
+          <h3>{{ _('Sortenprofil') }}</h3>
+          {% if profile %}<small>{{ profile.source }}</small>{% endif %}
+        </div>
+        {% if profile and not profile.variants %}
+          <dl>
+            {% if profile.name != s.name %}<div><dt>{{ _('Katalogname') }}</dt><dd>{{ profile.name }}</dd></div>{% endif %}
+            {% if profile.variant %}<div><dt>{{ _('Variante') }}</dt><dd>{{ profile.variant }}</dd></div>{% endif %}
+            {% if profile.breeder %}<div><dt>{{ _('Züchter') }}</dt><dd>{{ profile.breeder }}</dd></div>{% endif %}
+            <div><dt>{{ _('Katalogtyp') }}</dt><dd>{{ profile.type_label }}</dd></div>
+            {% if profile.genetics %}
+              <div class="genetics">
+                <dt>{{ _('Genetik') }}</dt>
+                <dd>
+                  <div class="split"><span>{{ _('Indica') }} {{ '%g'|format(profile.genetics.indica)|local_number }} %</span><span>{{ _('Sativa') }} {{ '%g'|format(profile.genetics.sativa)|local_number }} %</span></div>
+                  <div class="ratio" aria-hidden="true"><div style="width: {{ profile.genetics.indica }}%"></div></div>
+                </dd>
+              </div>
+            {% endif %}
+            {% if profile.parents %}<div><dt>{{ _('Kreuzung') }}</dt><dd>{{ profile.parents }}</dd></div>{% endif %}
+            {% if profile.flavors %}<div><dt>{{ _('Aromen') }}</dt><dd>{{ profile.flavors }}</dd></div>{% endif %}
+            {% if profile.terpenes %}<div><dt>{{ _('Terpene') }}</dt><dd>{{ profile.terpenes }}</dd></div>{% endif %}
+            {% if profile.thc or profile.cbd %}
+              <div><dt>{{ _('Katalogwerte') }}</dt><dd>
+                {% if profile.thc %}THC {{ profile.thc }}{% endif %}
+                {% if profile.thc and profile.cbd %} · {% endif %}
+                {% if profile.cbd %}CBD {{ profile.cbd }}{% endif %}
+              </dd></div>
+            {% endif %}
+          </dl>
+        {% elif profile %}
+          <p>{{ _('{count} Einträge mit diesem Namen. Wähle die passende Variante für weitere Details.', count=profile.variants) }}</p>
+        {% else %}
+          <p>{{ _('Noch kein passendes Profil. Du kannst einen anderen Namen oder Züchter suchen.') }}</p>
+        {% endif %}
+        {% if profile and profile.stat_type in strain_types and profile.stat_type != 'unknown' and profile.stat_type != s.strain_type %}
+          <form method="post" action="/strains/{{ s.id }}/type" data-profile-form>
+            {{ forms.csrf() }}
+            <input type="hidden" name="strain_type" value="{{ profile.stat_type }}">
+            <button class="btn secondary">{{ _('{type} für die Statistik übernehmen', type=strain_types[profile.stat_type]) }}</button>
+          </form>
+        {% endif %}
+        {% if profile and profile.source == 'CI-Strains-Pro' %}{{ credit() }}{% endif %}
+      </div>
+      <details class="fold profile-picker" data-js>
+        <summary>{{ _('Profil ändern') if profile and not profile.variants else _('Profil auswählen') }}</summary>
+        <form class="fields" action="/strains/{{ s.id }}/profile" method="post" data-profile-form data-suggestions-url="{{ url_for('strain_suggestions') }}">
+          {{ forms.csrf() }}
+          {{ picker('profile-' ~ s.id, _('Lokales Profil'), s.name, '', '') }}
+          <small>{{ _('Der Name bleibt erhalten. Nur ein unbekannter Typ wird automatisch ergänzt.') }}</small>
+          <button class="btn" disabled>{{ _('Profil speichern') }}</button>
+        </form>
+      </details>
+      <small>{{ _('Die Suche fragt CannaLib ab und greift bei Bedarf auf CI-Strains-Pro zurück. Online-Daten bleiben nur in dieser Ansicht sichtbar.') }}</small>
+      {{ lookup(s.name) }}
+    </section>
+    <section id="manage-{{ s.id }}" data-panel="manage">
+      <h3>{{ _('Sorte') }}</h3>
+      <form class="fields" action="/strains/{{ s.id }}/edit" method="post">
+        {{ forms.csrf() }}
+        <label>{{ _('Name') }}<input name="name" maxlength="200" value="{{ s.name }}" required></label>
+        <label>{{ _('Typ für die Statistik') }}<select name="strain_type"><option value="ci">{{ _('Aus dem Sortenprofil übernehmen') }}</option>
+          {% for key, title in strain_types.items() %}<option value="{{ key }}" {% if s.strain_type == key %}selected{% endif %}>{{ title }}</option>{% endfor %}
+        </select></label>
+        <button class="btn">{{ _('Sorte speichern') }}</button>
+      </form>
+      {% if batches_for_s %}
+        <h3>{{ _('Chargen') }}</h3>
+        <datalist id="codes-{{ s.id }}">{% for batch in batches_for_s %}<option value="{{ batch.code }}"></option>{% endfor %}</datalist>
+        {% for batch in batches_for_s %}
+          <details class="fold"><summary>{{ _('Charge') }} {{ batch.code }}</summary>
+            <form class="fields" action="/batches/{{ batch.id }}" method="post">
+              {{ forms.csrf() }}
+              <label>{{ _('Chargennummer') }}<input name="batch_code" required maxlength="80" value="{{ batch.code }}"></label>
+              {{ forms.strength(batch.thc_bp|percentage,batch.cbd_bp|percentage) }}
+              <button class="btn">{{ _('Charge speichern') }}</button>
+            </form>
+          </details>
+        {% endfor %}
+      {% endif %}
+      {% if lots %}
+        <h3>{{ _('Käufe bearbeiten') }}</h3>
+        {% for lot in lots %}{{ forms.manage_lot(lot,s.id) }}{% endfor %}
+      {% else %}
+        <details class="fold"><summary>{{ _('Weitere Aktionen') }}</summary>
+          {{ forms.delete('/strains/' ~ s.id ~ '/delete',_('Leere Sorte löschen'),_('{name} endgültig löschen?', name=s.name)) }}
+        </details>
+      {% endif %}
+    </section>
+  </div>
+</dialog>
+{% if settings.quick_mg and current and (current|length > 1 or settings.extra_quick) %}
+<dialog class="sheet narrow" id="quick-{{ s.id }}" aria-labelledby="quick-title-{{ s.id }}"
+        {% if request.args.get('ansicht') == 'schnell-' ~ s.id %}open{% endif %}>
+  <header><h2 id="quick-title-{{ s.id }}">{{ _('Schnellabzug') }}</h2>{{ forms.close() }}</header>
+  <div class="inside">
+    <h3>{{ s.name }}</h3>
+    <p>{{ _('Wähle die Menge beim passenden Kauf.') if settings.extra_quick else _('Wähle den Kauf für den heutigen Verbrauch.') }}</p>
+    {% for lot in current %}
+      <div class="quick-lot{% if settings.extra_quick %} multi{% endif %}">
+        <div>
+          <strong>{{ _('Charge') ~ ' ' ~ lot.batch_code if lot.batch_code else _('Ohne Charge') }} · {{ lot.remaining_mg|weight }} {{ weight_unit }}</strong>
+          <small>{{ lot.purchased_on|local_date }} · #{{ lot.id }}{% if lot.shop %} · {{ lot.shop }}{% endif %}{{ forms.stored_at(lot) }}</small>
+          {% if lot.remaining_mg < settings.quick_amounts|min %}<small>{{ _('Restmenge zu gering') }}</small>{% endif %}
+        </div>
+        <div class="preset-buttons">
+          {% for mg in settings.quick_amounts %}{{ quick_button(s, lot, mg) }}{% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</dialog>
+{% endif %}
+{% for lot in lots %}{{ forms.count_dialog(lot) }}{% endfor %}
+{% if current %}
+<dialog class="sheet narrow" id="deduction-{{ s.id }}" aria-labelledby="deduct-{{ s.id }}" {% if request.args.get('ansicht') == 'abzug-' ~ s.id %}open{% endif %}>
+  <header><h2 id="deduct-{{ s.id }}">{{ _('Abziehen') }}</h2>{{ forms.close() }}</header>
+  <div class="inside">
+    <div class="split"><h3>{{ s.name }}</h3><b>{{ s.remaining_mg|weight }} {{ weight_unit }} {{ _('verfügbar') }}</b></div>
+    <form class="fields" method="post" action="/deductions" data-deduct="{{ s.remaining_mg }}" autocomplete="off">
+      {{ forms.csrf() }}
+      {% if current|length == 1 %}
+        <input type="hidden" name="purchase_id" value="{{ current[0].id }}" data-mg="{{ current[0].remaining_mg }}">
+        <small>{{ _('Kauf vom') }} {{ current[0].purchased_on|local_date }}{% if current[0].batch_code %} · {{ _('Charge') }} {{ current[0].batch_code }}{% endif %}{{ forms.stored_at(current[0]) }}</small>
+      {% else %}
+        <fieldset class="choices"><legend>{{ _('Kauf auswählen') }}</legend>
+          {% for lot in current %}
+            <label>
+              <input type="radio" name="purchase_id" value="{{ lot.id }}" data-mg="{{ lot.remaining_mg }}" required>
+              <span>{{ _('Charge') ~ ' ' ~ lot.batch_code if lot.batch_code else _('Ohne Charge') }}<small>{{ lot.purchased_on|local_date }} · #{{ lot.id }}{% if lot.shop %} · {{ lot.shop }}{% endif %}{{ forms.stored_at(lot) }}</small></span>
+              <b>{{ lot.remaining_mg|weight }} {{ weight_unit }}</b>
+            </label>
+          {% endfor %}
+        </fieldset>
+      {% endif %}
+      <input type="hidden" name="reason" value="consumption">
+      <div class="pair booking">
+        <label>{{ _('Menge') }} ({{ weight_unit }})<input name="grams" inputmode="decimal" placeholder="0" required></label>
+        {{ forms.booking_fields('deducted_on', today, '', true) }}
+      </div>
+      <output data-after aria-live="polite"></output>
+      <button class="btn">{{ _('Abzug speichern') }}</button>
+    </form>
+  </div>
+</dialog>
+{% endif %}

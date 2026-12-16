@@ -1,0 +1,15 @@
+[Unit]
+Description=Stashbook personal inventory web app
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/stashbook
+ExecStart=%h/stashbook/.venv/bin/waitress-serve --listen=127.0.0.1:8080 --call app:create_app
+Restart=always
+RestartSec=3
+KillSignal=SIGINT
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target

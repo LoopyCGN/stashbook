@@ -1,0 +1,77 @@
+{% from 'icons.html' import icon %}
+{% set title = _('Chargenvergleich') if strain else _('Sortenvergleich') %}
+{% macro row(label) %}
+  <tr>
+    <th scope="row">{{ label }}</th>
+    {% for item in columns %}<td>{{ caller(item) }}</td>{% endfor %}
+  </tr>
+{% endmacro %}
+{% macro score(value) %}
+  {% if value %}<strong>{{ value|stars }}</strong> <span class="rating-stars" aria-hidden="true">★</span> / 5{% else %}–{% endif %}
+{% endmacro %}
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% include 'app_head.html' %}
+  <title>Stashbook · {{ title }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='inventory.css') }}">
+</head>
+<body class="stock">
+  <a class="skip-link" href="#inhalt">{{ _('Zum Inhalt springen') }}</a>
+  {% include 'header.html' %}
+  <main id="inhalt">
+    <div class="page-title">
+      <h1>{{ title }}</h1>
+      <a class="btn secondary" href="{{ url_for('index', ansicht='sorte-' ~ strain.id, _anchor='strain-' ~ strain.id) if strain else '/#bestand' }}">{{ _('Zurück') }}</a>
+    </div>
+    {% if strain %}<h2>{{ strain.name }}</h2>{% endif %}
+    {% if columns %}
+    <div class="comparison" tabindex="0" role="region" aria-label="{{ title }}">
+      <table style="--columns: {{ columns|length }}">
+        <thead><tr>
+          <th scope="col">{{ _('Charge') if strain else _('Sorte') }}</th>
+          {% for item in columns %}
+            <th scope="col">
+              {% if item.photo %}
+                <a class="book-photo" href="{{ url_for('photo', photo_id=item.photo) }}" target="_blank" rel="noopener">
+                  <img src="{{ url_for('photo', photo_id=item.photo, size='small') }}" alt="{{ _('Foto vergrößern') }}" loading="lazy">
+                </a>
+              {% endif %}
+              {{ item.name }}
+            </th>
+          {% endfor %}
+        </tr></thead>
+        <tbody>
+          {% if not strain %}
+            {% call(item) row(_('Sortentyp')) %}<span class="kind kind-{{ item.strain_type }}">{{ strain_types[item.strain_type] }}</span>{% endcall %}
+            {% call(item) row(_('Tags')) %}{{ item.tags.values()|join(', ') or '–' }}{% endcall %}
+          {% endif %}
+          {% call(item) row(_('Restmenge')) %}
+            {% if item.remaining_mg %}{{ item.remaining_mg|weight }} {{ weight_unit }}{% elif item.lots %}{{ _('Aufgebraucht') }}{% else %}{{ _('Ohne Käufe') }}{% endif %}
+          {% endcall %}
+          {% call(item) row((_('Kaufdatum') if strain else _('Letzter Kauf')) ~ ' · ' ~ price_unit) %}
+            {% for lot in item.lots %}
+              <div class="compare-lot"><span>{{ lot.purchased_on|local_date }}</span> <strong>{{ lot.price_cents|unit_price(lot.amount_mg) }} {{ price_unit }}</strong></div>
+            {% else %}–{% endfor %}
+          {% endcall %}
+          {% call(item) row(_('Bewertung')) %}{{ score(item.rating and item.rating.stars) }}{% endcall %}
+          {% if not strain %}
+            {% call(item) row(_('Chargen') ~ ' Ø') %}{{ item.batch_average_label ~ ' / 5' if item.batch_average else '–' }}{% endcall %}
+          {% endif %}
+          {% for field, label in details.items() %}
+            {% call(item) row(_(label)) %}{{ score(item.rating and item.rating[field]) }}{% endcall %}
+          {% endfor %}
+          {% for field, label in [('effect', _('Wirkung')), ('tolerance', _('Verträglichkeit')), ('note', _('Notiz'))] %}
+            {% call(item) row(label) %}{{ item.rating[field] if item.rating and item.rating[field] else '–' }}{% endcall %}
+          {% endfor %}
+          {% call(item) row(_('Wiederkauf')) %}{{ _(repurchase[item.rating.repurchase]) if item.rating and item.rating.repurchase else '–' }}{% endcall %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p>{{ _('Noch keine Chargen.') }}</p>{% endif %}
+  </main>
+</body>
+</html>

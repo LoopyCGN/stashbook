@@ -1,0 +1,6 @@
+{% if g.app_protected %}
+  <form method="post" action="{{ url_for('lock_app') }}">
+    <input type="hidden" name="csrf_token" value="{{ lock_csrf }}">
+    <button type="submit">{{ icon('lock', 16) }}{{ _('App sperren') }}</button>
+  </form>
+{% endif %}

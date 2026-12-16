@@ -1,0 +1,101 @@
+{% macro editor(key, title, rating, photo, description='') %}
+  <fieldset class="rating-row" id="rating-{{ key }}">
+    <legend>{{ title }} <span class="rating-score" data-score aria-hidden="true">{% if rating and rating.stars %}{{ rating.stars|stars }} / 5{% endif %}</span></legend>
+    {% if description %}<small>{{ description }}</small>{% endif %}
+    <div class="rating-controls">
+      <div class="star-picker">
+        {% for step in range(1, 11) %}
+          {% set count = step / 2 %}
+          {% set caption = _('{count} von 5 Sternen', count=count|stars) %}
+          <label class="star-part" title="{{ caption }}">
+            <input type="radio" name="stars-{{ key }}" value="{{ '%g'|format(count) }}"
+                   aria-label="{{ caption }}" {% if rating and rating.stars == count %}checked{% endif %}>
+            <span aria-hidden="true"></span>
+          </label>
+        {% endfor %}
+        <label class="rating-clear" title="{{ _('Sterne entfernen') }}">
+          <input type="radio" name="stars-{{ key }}" value="0" aria-label="{{ _('Ohne Sterne') }}"
+                 {% if not rating or not rating.stars %}checked{% endif %}>
+          <span aria-hidden="true">×</span>
+        </label>
+      </div>
+      {% if rating %}<small>{{ rating.updated_on|local_date }}</small>{% endif %}
+    </div>
+    <input type="text" name="note-{{ key }}" maxlength="240" autocomplete="off"
+           aria-label="{{ _('Notiz für {name}', name=title) }}" placeholder="{{ _('Kurze Notiz (optional)') }}"
+           value="{{ rating.note if rating else '' }}">
+    <details class="book-entry">
+      <summary>{{ _('Details und Foto') }}
+        {% if rating and rating.repurchase %}<span>{{ _('Wiederkauf') }} · {{ _(repurchase[rating.repurchase]) }}</span>{% endif %}
+        {% if photo %}<img src="{{ url_for('photo', photo_id=photo, size='small') }}" loading="lazy" alt="{{ _('Foto') }}">{% endif %}
+      </summary>
+      <div class="fields">
+        <div class="detail-grid">
+          {% for field, label in details.items() %}
+            <label>{{ _(label) }}
+              <select name="{{ field }}-{{ key }}">
+                <option value="0">–</option>
+                {% for step in range(1, 11) %}
+                  {% set score = step / 2 %}
+                  <option value="{{ '%g'|format(score) }}" {% if rating and rating[field] == score %}selected{% endif %}>{{ score|stars }} ★</option>
+                {% endfor %}
+              </select>
+            </label>
+          {% endfor %}
+        </div>
+        {% for field, label in [('effect', _('Wirkung')), ('tolerance', _('Verträglichkeit'))] %}
+          <label>{{ label }}
+            <input name="{{ field }}-{{ key }}" maxlength="240" value="{{ rating[field] if rating else '' }}"
+                   placeholder="{{ _('Mein Eindruck') }}">
+          </label>
+        {% endfor %}
+        <label>{{ _('Wiederkauf') }}
+          <select name="repurchase-{{ key }}">
+            <option value="">–</option>
+            {% for value, label in repurchase.items() %}
+              <option value="{{ value }}" {% if rating and rating.repurchase == value %}selected{% endif %}>{{ _(label) }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        {% if key.startswith('strain-') %}
+          <label>{{ _('Tags') }}
+            <input name="tags-{{ key }}" maxlength="240" value="{{ rating.tags if rating else '' }}"
+                   placeholder="{{ _('Mit Kommas trennen') }}">
+          </label>
+        {% endif %}
+        {% if photo %}
+          <a class="book-photo" href="{{ url_for('photo', photo_id=photo) }}" target="_blank" rel="noopener">
+            <img src="{{ url_for('photo', photo_id=photo, size='small') }}" alt="{{ _('Foto vergrößern') }}" loading="lazy">
+          </a>
+          <label class="remove-photo"><input type="checkbox" name="removephoto-{{ key }}" value="1">{{ _('Foto entfernen') }}</label>
+        {% endif %}
+        <label>{{ _('Foto ersetzen') if photo else _('Foto hinzufügen') }}
+          <input type="file" name="photo-{{ key }}" accept="image/jpeg,image/png,image/webp">
+          <small>{{ _('JPEG, PNG oder WebP · bis 10 MiB und 25 Megapixel') }}</small>
+        </label>
+      </div>
+    </details>
+  </fieldset>
+{% endmacro %}
+<dialog class="sheet narrow ratings" id="ratings-{{ s.id }}" aria-labelledby="ratings-name-{{ s.id }}"
+        {% if request.args.get('ansicht') == 'bewertungen-' ~ s.id %}open{% endif %}>
+  <header><h2 id="ratings-name-{{ s.id }}">{{ s.name }}</h2>{{ forms.close() }}</header>
+  <form class="inside" method="post" enctype="multipart/form-data" action="{{ url_for('save_ratings', strain_id=s.id) }}">
+    {{ forms.csrf() }}
+    <small class="rating-help">{{ _('Links antippen für einen halben Stern, rechts für einen ganzen.') }}</small>
+    {{ editor('strain-' ~ s.id, _('Meine Sortenbewertung'), s.rating, s.photo) }}
+    {% if batches_for_s %}
+      <div class="split ratings-heading">
+        <h3>{{ _('Chargen') }}</h3>
+        <span data-batch-average aria-live="polite">{% if s.batch_average %}Ø {{ s.batch_average_label }} / 5{% endif %}</span>
+      </div>
+      {% for batch in batches_for_s %}
+        {% set strength = [ _('Letzter Kauf') ~ ' ' ~ batch.last_purchase ] if batch.last_purchase else [] %}
+        {% if batch.thc_bp is not none %}{% set strength = strength + ['THC ' ~ batch.thc_bp|percentage ~ ' %'] %}{% endif %}
+        {% if batch.cbd_bp is not none %}{% set strength = strength + ['CBD ' ~ batch.cbd_bp|percentage ~ ' %'] %}{% endif %}
+        {{ editor('batch-' ~ batch.id, _('Charge') ~ ' ' ~ batch.code, batch_ratings.get(batch.id), batch_photos.get(batch.id), strength|join(' · ')) }}
+      {% endfor %}
+    {% endif %}
+    <div class="rating-footer"><button class="btn">{{ _('Bewertungen speichern') }}</button></div>
+  </form>
+</dialog>
