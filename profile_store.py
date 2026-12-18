@@ -27,6 +27,11 @@ CREATE TABLE IF NOT EXISTS api_key (
     include_strains INTEGER NOT NULL CHECK (include_strains IN (0,1)),
     UNIQUE(profile_id, name)
 );
+CREATE TABLE IF NOT EXISTS api_profile (
+    profile_id INTEGER PRIMARY KEY REFERENCES user_profile(id) ON DELETE CASCADE,
+    public_id TEXT NOT NULL UNIQUE DEFAULT (lower(hex(randomblob(16))))
+);
+INSERT OR IGNORE INTO api_profile(profile_id) SELECT DISTINCT profile_id FROM api_key;
 """
 
 STRAIN = """

@@ -76,10 +76,13 @@ def restore(db, source, name):
     if not db.execute("SELECT id FROM saved.user_profile WHERE id=1").fetchone():
         raise ValueError(tr("Die Datenbankprüfung ist fehlgeschlagen."))
     snapshot(source, "before")
-    for table in ("profile_session", "app_session", "quick_undo", "api_key", *reversed(TABLES)):
+    for table in ("profile_session", "app_session", "quick_undo", "api_key", "api_profile", *reversed(TABLES)):
         db.execute(f"DELETE FROM main.{table}")
     for table, names in columns.items():
         db.execute(f"INSERT INTO main.{table} ({names}) SELECT {names} FROM saved.{table}")
+    # Backups before v1.2 have no integration identities. Never reuse an unrelated ID.
+    if db.execute("SELECT 1 FROM saved.sqlite_master WHERE type='table' AND name='api_profile'").fetchone():
+        db.execute("INSERT INTO main.api_profile(profile_id,public_id) SELECT profile_id,public_id FROM saved.api_profile")
     if db.execute("PRAGMA main.foreign_key_check").fetchone():
         raise ValueError(tr("Die Datenbankprüfung ist fehlgeschlagen."))
 

@@ -177,6 +177,18 @@
           <div class="admin-actions"><button>{{ _('Schlüssel erstellen') }}</button></div>
         </form>
       </details>
+      <details id="home-assistant">
+        <summary>Home Assistant</summary>
+        <p>{{ _('Home Assistant ruft Bestand, Reichweite und Warnungen einmal pro Minute ab. Ein Schlüssel für „Nur Status“ genügt. Sortennamen bleiben in Stashbook.') }}</p>
+        <ol>
+          <li>{{ _('Erstelle oben einen eigenen API-Schlüssel für Home Assistant und kopiere ihn.') }}</li>
+          <li>{{ _('Entpacke die ZIP-Datei im Konfigurationsordner von Home Assistant und starte Home Assistant neu.') }}</li>
+          <li>{{ _('Wähle unter Einstellungen → Geräte & Dienste → Integration hinzufügen „Stashbook“. Gib die Stashbook-Adresse und den Schlüssel ein.') }}</li>
+        </ol>
+        <div class="admin-actions">
+          <a href="{{ url_for('tools.home_assistant') }}" download>{{ _('Integration herunterladen (ZIP)') }}</a>
+        </div>
+      </details>
     </section>
     <section class="version">
       <h2>Stashbook · v{{ version }}</h2>

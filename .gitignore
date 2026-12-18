@@ -18,3 +18,4 @@ instance/
 *.pem
 backups/
 .ruff_cache/
+/dist/stashbook-home-assistant-*.zip

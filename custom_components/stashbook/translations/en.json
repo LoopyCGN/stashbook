@@ -1,0 +1,64 @@
+{
+  "title": "Stashbook",
+  "config": {
+    "step": {
+      "user": {
+        "description": "Enter the base URL, for example https://stashbook.example.org. A status-only key is enough.",
+        "data": {
+          "name": "Display name",
+          "url": "Stashbook URL",
+          "api_key": "API key"
+        }
+      },
+      "reauth_confirm": {
+        "description": "Enter a new key for the same Stashbook profile.",
+        "data": {
+          "api_key": "API key"
+        }
+      },
+      "reconfigure": {
+        "description": "Confirm the URL with a key for the same profile.",
+        "data": {
+          "url": "Stashbook URL",
+          "api_key": "API key"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot reach Stashbook. Check the URL, network and certificate.",
+      "invalid_auth": "This key is invalid or has been revoked.",
+      "invalid_url": "Enter an HTTP or HTTPS URL without credentials, query parameters or a fragment.",
+      "invalid_response": "Invalid status response. Check the URL and use Stashbook v1.2 or later."
+    },
+    "abort": {
+      "already_configured": "This profile is already configured.",
+      "wrong_profile": "This key belongs to a different profile. Set it up separately.",
+      "reauth_successful": "API key updated.",
+      "reconfigure_successful": "Connection updated."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "stock": {
+        "name": "Total stock"
+      },
+      "coverage": {
+        "name": "Days of supply"
+      },
+      "low_stock_count": {
+        "name": "Strains with low stock"
+      }
+    },
+    "binary_sensor": {
+      "low_stock": {
+        "name": "Low stock"
+      },
+      "low_coverage": {
+        "name": "Short supply"
+      },
+      "empty": {
+        "name": "Out of stock"
+      }
+    }
+  }
+}

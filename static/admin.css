@@ -114,6 +114,8 @@
 }
 .tools section > form:has(+ details) .admin-actions { margin-bottom: 18px; }
 .tools #api { margin-top: 18px; overflow-wrap: anywhere; }
+.tools #home-assistant ol { padding-left: 1.4em; font-size: 14px; line-height: 1.5; }
+.tools #home-assistant li + li { margin-top: 8px; }
 .tools .api-secret {
   display: block; padding: 14px; border-radius: 8px; background: var(--tint);
   overflow-wrap: anywhere; user-select: all; -webkit-user-select: all;

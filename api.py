@@ -25,6 +25,7 @@ def create_key(db, form):
     )
     if not result.rowcount:
         raise ValueError(tr("Dieser Schlüsselname ist bereits vergeben."))
+    db.execute("INSERT OR IGNORE INTO api_profile(profile_id) VALUES(current_profile())")
     return token
 
 
@@ -48,7 +49,8 @@ def install(app, get_db):
             return unauthorized
         db = get_db()
         db.execute("BEGIN")
-        key = db.execute("SELECT profile_id, include_strains FROM api_key WHERE digest=?",
+        key = db.execute("SELECT profile_id, include_strains, public_id FROM api_key "
+                         "JOIN api_profile USING (profile_id) WHERE digest=?",
                          (sha256(match[1].encode()).hexdigest(),)).fetchone()
         if not key:
             return unauthorized
@@ -56,6 +58,7 @@ def install(app, get_db):
         db.execute("PRAGMA query_only=ON")
         g.preferences = preferences.read(db)
         g.include_strains = key["include_strains"]
+        g.api_profile = key["public_id"]
 
     @bp.get("/status")
     def status():
@@ -76,7 +79,7 @@ def install(app, get_db):
             "warning_mg": g.preferences.warning_mg, "warning_days": g.preferences.warning_days,
             "low_stock": low_count > 0, "low_stock_count": low_count,
             "low_coverage": coverage["low_coverage"],
-        }
+        }, 200, {"X-Stashbook-Profile": g.api_profile}
 
     @bp.get("/strains")
     def strains():

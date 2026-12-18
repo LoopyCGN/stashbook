@@ -27,6 +27,8 @@ unset key
 
 Die Antwort enthält keine Profil- oder Sortennamen. Mengen sind immer ganze Milligramm, auch bei einer Anzeige in Gramm oder Unzen.
 
+Seit v1.2 enthält die erfolgreiche Antwort zusätzlich den HTTP-Header `X-Stashbook-Profile`. Die zufällige Kennung aus 32 hexadezimalen Zeichen bleibt beim Schlüsselwechsel gleich. Die [Home-Assistant-Integration](home-assistant.md) ordnet damit Messwerte dem richtigen Profil zu. Der JSON-Inhalt bleibt mit v1.1 kompatibel.
+
 ```json
 {
   "total_mg": 4250,

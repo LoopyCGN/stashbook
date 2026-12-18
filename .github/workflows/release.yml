@@ -78,13 +78,14 @@ jobs:
           cmp "$RUNNER_TEMP/version.json" "$RUNNER_TEMP/stable.json"
           jq -e '[.manifests[].platform | select(.os == "linux") | .architecture] | contains(["amd64","arm64"])' "$RUNNER_TEMP/version.json"
 
-      - name: Attach Docker images to the draft release
+      - name: Attach Docker images and Home Assistant integration to the draft release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IMAGE: ghcr.io/${{ steps.image.outputs.owner }}/stashbook
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/images"
+          python -c 'from maintenance import home_assistant_zip; import sys; sys.stdout.buffer.write(home_assistant_zip().getvalue())' > "$RUNNER_TEMP/images/stashbook-home-assistant-$GITHUB_REF_NAME.zip"
           cd "$RUNNER_TEMP/images"
           for arch in amd64 arm64; do
             digest=$(jq -er --arg arch "$arch" '.manifests[] | select(.platform.os=="linux" and .platform.architecture==$arch) | .digest' "$RUNNER_TEMP/version.json")
@@ -93,9 +94,9 @@ jobs:
             test "$(docker image inspect "stashbook:$GITHUB_REF_NAME" --format '{{.Architecture}}')" = "$arch"
             docker image save "stashbook:$GITHUB_REF_NAME" | gzip -1 > "stashbook-$GITHUB_REF_NAME-linux-$arch.tar.gz"
           done
-          sha256sum *.tar.gz > SHA256SUMS
+          sha256sum *.tar.gz *.zip > SHA256SUMS
           if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "Stashbook $GITHUB_REF_NAME" --notes "Stashbook $GITHUB_REF_NAME"
           fi
           test "$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
-          gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber *.tar.gz SHA256SUMS
+          gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber *.tar.gz *.zip SHA256SUMS

@@ -593,6 +593,10 @@ def create_app(config=None):
         movements.sort(key=lambda e: (e["deducted_on"], e["booked_at"] or "", e["reason"] == "stocktake", e["id"]), reverse=True)
         total_mg = sum(row["remaining_mg"] for row in strains)
         coverage = reports.inventory_coverage(today, purchases, deductions, total_mg)
+        # A browser's calendar date can differ from the server's, especially in Docker.
+        daily_mg = coverage["daily_mg"]
+        nearby_days = {day.isoformat(): mg for day, mg in daily_mg.items()
+                       if abs((day - today).days) <= 2}
         for rows in events_by_strain.values():
             rows.sort(key=lambda e: (e["day"], e["booked_at"] or "", e["reason"] != "purchase",
                                      e["reason"] == "stocktake", e["id"]), reverse=True)
@@ -628,6 +632,7 @@ def create_app(config=None):
             results=results, q=q, search_error=search_error, today=window_end,
             total_mg=total_mg, coverage_days=coverage['coverage'], csrf_token=_csrf_token(),
             history_days=coverage['days'], average_mg=coverage['average'], consumed_mg=coverage['consumed'],
+            today_mg=daily_mg.get(today, 0), nearby_days=nearby_days,
             purchase_form=purchase_form or {}, **book,
         )
 

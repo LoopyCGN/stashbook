@@ -94,6 +94,11 @@
           <small>{{ history_days }} {{ _('Kalendertag') if history_days == 1 else _('Kalendertage') }}</small>
         {% else %}<strong>–</strong><small>{{ _('Noch keine Buchung bis heute') }}</small>{% endif %}
       </article>
+      <article class="today-use" data-consumption='{{ nearby_days|tojson }}'>
+        <span>{{ icon('light') }}{{ _('Heute verbraucht') }}</span>
+        <strong>{{ today_mg|weight }} {{ weight_unit }}</strong>
+        <small>{{ _('Seit Mitternacht') }}</small>
+      </article>
       <article><span>{{ icon('wallet') }}{{ _('Bestandswert') }}</span><strong>{{ stock_value|money }} {{ currency }}</strong><small>{{ _('Zu Einkaufspreisen') }}</small></article>
     </div>
     {% if low_coverage %}

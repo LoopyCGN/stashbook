@@ -31,20 +31,14 @@
 .page-title { padding: clamp(26px,3vw,40px) 0 24px; }
 .stock .create { min-height: 45px; padding-inline: 18px; font-size: 15px; border-radius: 9px; gap: 9px; }
 .inventory-metrics {
-  display: grid; grid-template-columns: repeat(4, minmax(0,1fr));
-  padding: 32px 22% 32px 0; margin-bottom: 32px;
-  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; grid-template-columns: repeat(5, minmax(0,1fr));
+  padding: 32px 0; margin-bottom: 32px;
   color: #fff; background: #123e31;
   border-radius: 16px;
 }
-.inventory-metrics::before {
-  content: ""; position: absolute; inset: 0 0 0 auto; width: 25%; z-index: -1;
-  background: url("botanical.svg") right bottom / auto 100% no-repeat;
-  mask-image: linear-gradient(90deg, transparent, #000 26%);
-}
-.inventory-metrics article { padding-inline: clamp(20px, 2.45vw, 36px) 10px; }
+.inventory-metrics article { padding-inline: clamp(16px, 2.2vw, 30px) 10px; }
 .inventory-metrics article + article { border-left: 1px solid #ffffff35; }
-.inventory-metrics article > span { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 520; color: #e2eee6; }
+.inventory-metrics article > span { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 520; color: #e2eee6; }
 .inventory-metrics .icon { color: #b7d3a4; }
 .inventory-metrics strong { display: block; font-size: clamp(24px, 2.4vw, 32px); font-weight: 570; line-height: 1.15; letter-spacing: -.045em; margin: 11px 0 6px; }
 .stock .inventory-metrics small { color: #c1d5ca; font-size: 13px; }
@@ -235,9 +229,7 @@ body:has(.sheet[open]) { overflow: hidden; }
 .sheet .invalid { color: var(--danger); background: var(--error-bg); }
 
 @media (max-width: 1140px) {
-  .inventory-metrics { padding-right: 18%; }
-  .inventory-metrics::before { width: 20%; background-position: left bottom; }
-  .inventory-metrics article { padding-left: 20px; }
+  .inventory-metrics article { padding-left: 16px; }
   .stock .do .btn { padding-inline: 8px; gap: 5px; }
   .inventory .score .rating-stars { font-size: 15px; }
   .stock .score .rating-link { column-gap: 4px; }
@@ -248,10 +240,13 @@ body:has(.sheet[open]) { overflow: hidden; }
   .strain-cell { gap: 10px; }
   .specimen { width: 44px; height: 44px; }
 }
-@media (max-width: 960px) {
+@media (max-width: 1030px) {
   .inventory-metrics { padding: 24px 0; }
-  .inventory-metrics::before { width: 43%; opacity: .16; background-position: right bottom; }
-  .inventory-metrics article { padding-left: 16px; }
+  .inventory-metrics article { padding-left: 14px; }
+  .inventory-metrics article > span { font-size: 13px; }
+  .stock .inventory-metrics small { font-size: 12px; }
+}
+@media (max-width: 960px) {
   .inventory, .inventory tbody { display: grid; background: transparent; border: 0; gap: 14px; }
   .inventory thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .inventory tbody tr {
@@ -279,18 +274,25 @@ body:has(.sheet[open]) { overflow: hidden; }
   .segments { gap: 13px; }
   .stock .find { flex-basis: 185px; }
 }
+@media (max-width: 899px) {
+  .inventory-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 21px 0; padding: 22px 0; margin-bottom: 15px; }
+  .inventory-metrics article:nth-child(3) { border: 0; }
+  .inventory-metrics article { padding-left: clamp(14px,4.5vw,28px); }
+  .inventory-metrics .icon { width: 16px; height: 16px; }
+  .inventory-metrics strong { margin: 6px 0 3px; font-size: clamp(21px,5.6vw,27px); }
+  .inventory-metrics article.today-use {
+    order: 1; grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-inline: clamp(14px,4.5vw,28px); padding: 14px 0 0;
+    border-left: 0; border-top: 1px solid #ffffff35;
+  }
+  .inventory-metrics .today-use strong { margin: 0; }
+  .stock .inventory-metrics .today-use small { display: none; }
+}
 @media (max-width: 759px) {
   .stock .find { max-width: none; flex: 1 1 50%; min-width: 0; }
   .order { max-width: 45%; }
   .tools { margin-bottom: 12px; gap: 10px 8px; }
   .segments { width: 100%; gap: clamp(14px, 5vw, 25px); border-bottom: var(--border); }
-  .inventory-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 21px 0; padding: 22px 0; margin-bottom: 15px; }
-  .inventory-metrics article:nth-child(3) { border: 0; }
-  .inventory-metrics article { padding-left: clamp(14px,4.5vw,28px); }
-  .inventory-metrics article > span { font-size: 13px; gap: 7px; }
-  .inventory-metrics .icon { width: 16px; height: 16px; }
-  .inventory-metrics strong { margin: 6px 0 3px; font-size: clamp(21px,5.6vw,27px); }
-  .stock .inventory-metrics small { font-size: 12px; }
 }
 @media (max-width: 600px) {
   .stock .create { padding-inline: 12px; font-size: 14px; min-height: 42px; gap: 5px; }
@@ -299,7 +301,6 @@ body:has(.sheet[open]) { overflow: hidden; }
   .stock .find input[type=search] { font-size: 16px; }
   .stock .tools select { font-size: 13px; }
   .inventory tbody tr { padding: 15px; }
-  .inventory-metrics::before { width: 55%; opacity: .13; background-position: 76% bottom; }
   .inventory .subline { gap: 4px 8px; }
   .inventory .score .rating-stars { font-size: 18px; }
   .stock .do .btn:not(.secondary,.quick) { white-space: nowrap; }

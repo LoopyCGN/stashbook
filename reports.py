@@ -148,6 +148,7 @@ def inventory_coverage(today, purchases, deductions, stock):
             daily[date.fromisoformat(row["deducted_on"])] += row["amount_mg"]
     first = min((day for day in dates if day <= end), default=None)
     result = coverage(today, date.fromisoformat(first) if first else None, daily, stock)
+    result["daily_mg"] = daily
     threshold = preferences.current().warning_days
     days = result["coverage"]
     result["low_coverage"] = threshold is not None and days is not None and days <= threshold

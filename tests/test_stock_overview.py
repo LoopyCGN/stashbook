@@ -38,6 +38,31 @@ class StockOverviewTests(unittest.TestCase):
         with closing(sqlite3.connect(self.database)) as db:
             return db.execute(query).fetchone()
 
+    def test_today_use_only_counts_current_profile_consumption_on_booking_date(self):
+        def metric():
+            page = self.client.get("/").get_data(as_text=True)
+            return page.split('class="today-use"', 1)[1].split("</article>", 1)[0]
+
+        self.assertIn("<strong>0 g</strong>", metric())
+        yesterday = (date.today() - timedelta(days=1)).isoformat()
+        with closing(sqlite3.connect(self.database)) as db, db:
+            db.execute("UPDATE purchase SET purchased_on=?", (yesterday,))
+            db.execute("INSERT INTO user_profile(id, name, pin_hash) VALUES(2, 'Other', '')")
+            db.execute("INSERT INTO strain(id, name, profile_id) VALUES(2, 'Garden', 2)")
+            db.execute("INSERT INTO purchase(id,strain_id,amount_mg,price_cents,shop,purchased_on) "
+                       "VALUES(3,2,1000,500,'',?)", (self.today,))
+            db.executemany("INSERT INTO deduction(purchase_id,amount_mg,reason,deducted_on) VALUES(?,?,?,?)", [
+                (1, 125, "consumption", self.today), (2, 300, "consumption", self.today),
+                (1, 250, "consumption", yesterday), (1, 200, "loss", self.today),
+                (3, 500, "consumption", self.today),
+            ])
+            db.execute("INSERT INTO stocktake(purchase_id,previous_mg,counted_mg,checked_on) "
+                       "VALUES(2,1700,1600,?)", (self.today,))
+        self.assertIn("<strong>0,425 g</strong>", metric())
+        self.assertEqual(self.post("/deductions/2/edit", grams="0.3", reason="consumption",
+                                   deducted_on=yesterday).status_code, 200)
+        self.assertIn("<strong>0,125 g</strong>", metric())
+
     def test_stocktake_uses_purchase_price_and_preserves_old_loss(self):
         with closing(sqlite3.connect(self.database)) as db, db:
             db.execute("UPDATE purchase SET batch_id=1 WHERE id=1")

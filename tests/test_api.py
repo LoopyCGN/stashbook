@@ -1,3 +1,4 @@
+import json
 import re
 import sqlite3
 import tempfile
@@ -5,9 +6,12 @@ import unittest
 from contextlib import closing
 from datetime import date
 from hashlib import sha256
+from io import BytesIO
 from pathlib import Path
+from zipfile import ZipFile
 
 import backups
+import maintenance
 from app import create_app
 
 TOOLS = "/admin/tools"
@@ -113,6 +117,8 @@ class ApiTests(unittest.TestCase):
         self.assertNotIn(b"Main key", self.browser.get(TOOLS).data)
         self.assertEqual(self.post(action="revoke_key", key_id=1, pin="5678").status_code, 404)
         other = self.issue(pin="5678", include_strains="yes")
+        self.assertNotEqual(self.get(other).headers["X-Stashbook-Profile"],
+                            self.get(main).headers["X-Stashbook-Profile"])
         with self.db as db:
             db.execute("INSERT INTO strain(profile_id,name) VALUES(1,'Private'),(2,'Other')")
             db.execute("INSERT INTO purchase(strain_id,amount_mg,price_cents,shop,purchased_on) "
@@ -141,6 +147,7 @@ class ApiTests(unittest.TestCase):
 
     def test_keys_survive_restart_but_never_restore(self):
         key = self.issue()
+        identity = self.get(key).headers["X-Stashbook-Profile"]
         self.client = create_app({"TESTING": True, "DATABASE": str(self.path)}).test_client()
         self.assertEqual(self.get(key).status_code, 200)
         path = backups.snapshot(self.path, "manual")
@@ -148,3 +155,42 @@ class ApiTests(unittest.TestCase):
             self.assertFalse(copy.execute("SELECT * FROM api_key").fetchall())
         self.assertEqual(self.post(action="restore", snapshot=path.name, confirm="yes").status_code, 303)
         self.assertEqual(self.get(key).status_code, 401)
+        self.browser.get(TOOLS)
+        self.assertEqual(self.get(self.issue()).headers["X-Stashbook-Profile"], identity)
+
+    def test_upgrade_existing_key_and_restore_pre_integration_snapshot(self):
+        key = self.issue()
+        with self.db as db:
+            db.execute("DROP TABLE api_profile")
+        old = backups.snapshot(self.path, "manual")
+        self.client = create_app({"TESTING": True, "DATABASE": str(self.path)}).test_client()
+        identity = self.get(key).headers["X-Stashbook-Profile"]
+        self.assertRegex(identity, r"^[0-9a-f]{32}$")
+        self.assertEqual(self.get(self.issue("Second")).headers["X-Stashbook-Profile"], identity)
+        self.assertEqual(self.post(action="restore", snapshot=old.name, confirm="yes").status_code, 303)
+        self.browser.get(TOOLS)
+        self.assertNotEqual(self.get(self.issue()).headers["X-Stashbook-Profile"], identity)
+
+    def test_home_assistant_download(self):
+        key = self.issue()
+        route = TOOLS + "/home-assistant.zip"
+        self.assertIn(route.encode(), self.browser.get(TOOLS).data)
+        result = self.browser.get(route)
+        self.assertEqual(result.mimetype, "application/zip")
+        self.assertIn(maintenance.VERSION, result.headers["Content-Disposition"])
+        root = "custom_components/stashbook/"
+        with ZipFile(BytesIO(result.data)) as archive:
+            self.assertEqual(set(archive.namelist()), {root + filename for filename in (
+                "LICENSE", "manifest.json", "__init__.py", "client.py", "config_flow.py",
+                "sensor.py", "binary_sensor.py", "translations/de.json", "translations/en.json",
+                "translations/es.json",
+            )})
+            manifest = json.loads(archive.read(root + "manifest.json"))
+            self.assertEqual(manifest["version"], maintenance.VERSION)
+            self.assertTrue(manifest["config_flow"])
+            for name in archive.namelist():
+                self.assertNotIn(key.encode(), archive.read(name))
+                if name.endswith(".json"):
+                    json.loads(archive.read(name))
+        self.post(action="security", new_secret="1234", repeat_secret="1234")
+        self.assertEqual(self.client.get(route).status_code, 401)

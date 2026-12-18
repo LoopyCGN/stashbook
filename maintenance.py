@@ -1,9 +1,12 @@
 """Administration, portability and explicit update checks."""
 from datetime import datetime, timezone
+from io import BytesIO
 import json
+from pathlib import Path
 import re
 import sqlite3
 from urllib.request import Request, urlopen
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from flask import (
     Blueprint, abort, flash, redirect, render_template, request, send_file, session, url_for,
@@ -15,8 +18,24 @@ import backups
 from i18n import translate as tr
 import transfers
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 REPOSITORY = "LoopyCGN/stashbook"
+
+
+def home_assistant_zip():
+    """Package the integration code only. Credentials are configured in Home Assistant."""
+    root = Path(__file__).resolve().parent
+    component = Path("custom_components/stashbook")
+    archive = BytesIO()
+    with ZipFile(archive, "w") as bundle:
+        for name in ("__init__.py", "client.py", "config_flow.py", "sensor.py", "binary_sensor.py",
+                     "manifest.json", "translations/de.json", "translations/en.json", "translations/es.json", "LICENSE"):
+            source = root / "LICENSE" if name == "LICENSE" else root / component / name
+            info = ZipInfo((component / name).as_posix())
+            info.external_attr = 0o100644 << 16
+            bundle.writestr(info, source.read_bytes(), compress_type=ZIP_DEFLATED)
+    archive.seek(0)
+    return archive
 
 
 def update_message():
@@ -126,6 +145,11 @@ def install(app, get_db, csrf_token, check_csrf):
             intervals=backups.INTERVALS, retentions=backups.RETENTIONS, saved=saved,
             failed=app.extensions.get("backup_failed"), version=VERSION, repository=REPOSITORY,
         ), 400 if error else 200
+
+    @bp.get("/home-assistant.zip")
+    def home_assistant():
+        return send_file(home_assistant_zip(), mimetype="application/zip", as_attachment=True,
+                         download_name=f"stashbook-home-assistant-v{VERSION}.zip")
 
     @bp.get("/export/<dataset>.<fmt>")
     def export(dataset, fmt):

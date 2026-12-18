@@ -18,6 +18,7 @@
 | Profiles | Keep separate inventories with optional PINs. Protect the whole app with a shared PIN or password if you choose. |
 | Data | Schedule backups with photos, restore a snapshot, export CSV or JSON and review purchases before importing. |
 | [REST API](docs/api.md) from v1.1 | Read stock levels, days of supply and alerts using a separate key per application. Optionally share strain names and amounts. |
+| [Home Assistant](docs/home-assistant.md#english) from v1.2 | Track stock and days of supply. Trigger automations when stock runs low or runs out. |
 | Devices | Choose German, English or Spanish, use light or dark mode and optionally install the web app. |
 
 | Statistics and budget | Mobile |
@@ -28,7 +29,7 @@ All screenshots use fictional data.
 
 ## Installation
 
-**[Download Stashbook v1.1.0](https://github.com/LoopyCGN/stashbook/releases/tag/v1.1.0)** · Source code and Docker images for Linux on AMD64 and ARM64.
+**[Download Stashbook v1.2.0](https://github.com/LoopyCGN/stashbook/releases/tag/v1.2.0)** · Source code and Docker images for Linux on AMD64 and ARM64.
 
 ### Docker Compose
 

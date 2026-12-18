@@ -1,0 +1,11 @@
+{
+  "domain": "stashbook",
+  "name": "Stashbook",
+  "codeowners": ["@LoopyCGN"],
+  "config_flow": true,
+  "documentation": "https://github.com/LoopyCGN/stashbook/blob/main/docs/home-assistant.md",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/LoopyCGN/stashbook/issues",
+  "version": "1.2.0"
+}

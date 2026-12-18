@@ -209,6 +209,8 @@ von WSL kannst du den Startbefehl erneut ausführen.
 
 ## Verwendung
 
+**Heute verbraucht** zeigt die Summe aller Verbrauchsbuchungen des aktiven Profils für den heutigen Kalendertag. Maßgeblich ist das Buchungsdatum. Inventuren und frühere Schwundbuchungen zählen nicht mit.
+
 Die Startseite zeigt den Gesamtbestand und alle gespeicherten Sorten. Unter **Sorten durchsuchen** kannst du nach Name oder Sortentyp suchen. Mit **Verfügbar**, **Archiv** und **Alle** grenzt du die Liste ein. Über die Stecknadel neben dem Sortennamen heftest du Favoriten oben an. Ein erneuter Klick löst die Sorte. Die gewählte Sortierung gilt innerhalb beider Gruppen. Pro Sorte siehst du die Restmenge, aktive Käufe und zugeordnete aktive Chargen sowie den letzten Kauf. THC, CBD und Preis pro Einheit beziehen sich auf Käufe mit Restbestand. Bei unterschiedlichen Werten erscheint eine Spanne.
 
 1. Wähle **Kauf erfassen**. Tippe den Sortennamen ein und wähle einen Vorschlag aus deinem Bestand oder dem lokalen Katalog. Einen neuen Namen kannst du direkt eintragen. Für einen weiteren Kauf derselben Sorte öffnest du den Sortennamen und wählst **Kauf hinzufügen**. Die Sorte ist dann vorausgewählt.
@@ -312,6 +314,10 @@ Ohne Docker verwende `.venv/bin/flask --app app:create_app reset-app-password` m
 Unter **Einstellungen → Daten und Sicherheit → REST-API** erstellst und widerrufst du Leseschlüssel für das aktuelle Profil. Für Bestandswarnungen genügt **Nur Status**. Die [API-Anleitung](api.md) erklärt die Freigabe einzelner Sorten, die Abfragen und die Bedeutung der Warnungen.
 
 Die Schlüssel funktionieren auch bei gesperrter App. Änderungen an der Profil-PIN widerrufen die Schlüssel dieses Profils. Ein Wechsel des Profilmodus, Änderungen am App-Schutz und die Wiederherstellung einer Sicherung widerrufen alle Schlüssel. Stashbook entfernt die Schlüssel aus den über die App erstellten Sicherungen.
+
+### Home Assistant
+
+Ab v1.2 findest du unter **REST-API → Home Assistant** die Integration als ZIP-Datei. Ein Schlüssel für **Nur Status** reicht für alle sechs Sensoren. Die [Anleitung für Home Assistant](home-assistant.md) erklärt Installation, Warnungen und Schlüsselwechsel.
 
 ### Sichern und wiederherstellen
 

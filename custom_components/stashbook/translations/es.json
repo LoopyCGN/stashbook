@@ -1,0 +1,64 @@
+{
+  "title": "Stashbook",
+  "config": {
+    "step": {
+      "user": {
+        "description": "Introduce la dirección base, por ejemplo https://stashbook.example.org. Basta una clave de «Solo estado».",
+        "data": {
+          "name": "Nombre visible",
+          "url": "Dirección de Stashbook",
+          "api_key": "Clave de API"
+        }
+      },
+      "reauth_confirm": {
+        "description": "Introduce una nueva clave del mismo perfil de Stashbook.",
+        "data": {
+          "api_key": "Clave de API"
+        }
+      },
+      "reconfigure": {
+        "description": "Confirma la dirección con una clave del mismo perfil.",
+        "data": {
+          "url": "Dirección de Stashbook",
+          "api_key": "Clave de API"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No se puede conectar a Stashbook. Comprueba la dirección, la red y el certificado.",
+      "invalid_auth": "La clave no es válida o se ha revocado.",
+      "invalid_url": "Introduce una dirección HTTP o HTTPS sin credenciales, parámetros ni fragmentos.",
+      "invalid_response": "Respuesta de estado no válida. Comprueba la dirección y utiliza Stashbook v1.2 o posterior."
+    },
+    "abort": {
+      "already_configured": "Este perfil ya está configurado.",
+      "wrong_profile": "Esta clave pertenece a otro perfil. Configúralo por separado.",
+      "reauth_successful": "Clave actualizada.",
+      "reconfigure_successful": "Conexión actualizada."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "stock": {
+        "name": "Existencias totales"
+      },
+      "coverage": {
+        "name": "Días de suministro"
+      },
+      "low_stock_count": {
+        "name": "Variedades con pocas existencias"
+      }
+    },
+    "binary_sensor": {
+      "low_stock": {
+        "name": "Pocas existencias"
+      },
+      "low_coverage": {
+        "name": "Pocos días de suministro"
+      },
+      "empty": {
+        "name": "Sin existencias"
+      }
+    }
+  }
+}

@@ -249,6 +249,23 @@
     const amount = rounded(BigInt(mg) * denominator * scale, numerator);
     return formatted(amount, places, true) + ' ' + display.unit;
   }
+  // Match the local booking date of quick deductions, including across midnight.
+  const todayUse = document.querySelector('.today-use');
+  if (todayUse) {
+    const daily = JSON.parse(todayUse.dataset.consumption);
+    let timer;
+    function showToday() {
+      const now = new Date();
+      const day = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      todayUse.querySelector('strong').textContent = weight(daily[day] ?? 0);
+      clearTimeout(timer);
+      timer = setTimeout(showToday, now.setHours(24, 0, 0, 0) - Date.now() + 100);
+    }
+    showToday();
+    window.addEventListener('pageshow', showToday);
+    document.addEventListener('visibilitychange', showToday);
+  }
+
   function previewCount(form) {
     const input = form.elements.grams;
     const output = form.querySelector('output');

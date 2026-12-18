@@ -1,6 +1,6 @@
 # Stashbook – Roadmap und Aufgaben
 
-Stand **v1.1.0**. Die [README](README.md) beschreibt Funktionen und Installation.
+Stand **v1.2.0**. Die [README](README.md) beschreibt Funktionen und Installation.
 
 ## v0.8.0 – Bestand im Alltag
 
@@ -116,11 +116,14 @@ Geprüft mit automatisierten Tests und in Chromium auf dem Desktop und im simuli
 - [x] [REST-API](docs/api.md) für Gesamtbestand, Reichweite und Warnungen bereitstellen und dokumentieren.
 - [x] Leseschlüssel je Profil erstellen und widerrufen. Sortennamen und Einzelbestände nur auf Wunsch freigeben.
 
-## v1.2.0 – Home Assistant
+## v1.2.0 – Home Assistant und Bestandsübersicht
 
-- [ ] **Home Assistant** anbinden.
+- [x] [Home Assistant](docs/home-assistant.md) anbinden. Integration als ZIP unter „Daten und Sicherheit“ anbieten und über die Home-Assistant-Oberfläche einrichten.
+- [x] Gesamtbestand, Reichweite, Anzahl knapper Sorten und drei Warnsignale je Profil bereitstellen. Für alle sechs Sensoren genügt „Nur Status“.
+- [x] Mit Home Assistant Core 2026.12.2 die Einrichtung, Profilprüfung, Aktualisierung, Ausfälle, Schlüsselwechsel und das Entladen der Integration prüfen.
+- [x] **Heute verbraucht** zeigt den Verbrauch seit Mitternacht nach Gerätezeit. Alle fünf Kennzahlen teilen sich die gesamte Breite des Banners.
 
-### Praxistests, sobald v1.2 fertig ist
+### Praxistests nach v1.2
 
 - [ ] Installation mit systemd auf einem Gerät mit nativem Linux prüfen.
 - [ ] PWA auf einem echten iPhone installieren und über das App-Symbol starten.

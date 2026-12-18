@@ -1,0 +1,64 @@
+{
+  "title": "Stashbook",
+  "config": {
+    "step": {
+      "user": {
+        "description": "Gib die Basisadresse von Stashbook ein, zum Beispiel https://stashbook.example.org. Ein Schlüssel für „Nur Status“ genügt.",
+        "data": {
+          "name": "Anzeigename",
+          "url": "Stashbook-Adresse",
+          "api_key": "API-Schlüssel"
+        }
+      },
+      "reauth_confirm": {
+        "description": "Gib einen neuen Schlüssel für dasselbe Stashbook-Profil ein.",
+        "data": {
+          "api_key": "API-Schlüssel"
+        }
+      },
+      "reconfigure": {
+        "description": "Bestätige die Adresse mit einem Schlüssel für dasselbe Profil.",
+        "data": {
+          "url": "Stashbook-Adresse",
+          "api_key": "API-Schlüssel"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Stashbook ist nicht erreichbar. Prüfe Adresse, Netzwerk und Zertifikat.",
+      "invalid_auth": "Der Schlüssel ist ungültig oder wurde widerrufen.",
+      "invalid_url": "Gib eine HTTP- oder HTTPS-Adresse ohne Zugangsdaten, Suchparameter oder Fragment ein.",
+      "invalid_response": "Keine gültige Statusantwort. Prüfe die Adresse und verwende Stashbook ab v1.2."
+    },
+    "abort": {
+      "already_configured": "Dieses Profil ist bereits eingerichtet.",
+      "wrong_profile": "Dieser Schlüssel gehört zu einem anderen Profil. Richte das Profil separat ein.",
+      "reauth_successful": "Schlüssel aktualisiert.",
+      "reconfigure_successful": "Verbindung aktualisiert."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "stock": {
+        "name": "Gesamtbestand"
+      },
+      "coverage": {
+        "name": "Reichweite"
+      },
+      "low_stock_count": {
+        "name": "Sorten mit wenig Bestand"
+      }
+    },
+    "binary_sensor": {
+      "low_stock": {
+        "name": "Wenig Bestand"
+      },
+      "low_coverage": {
+        "name": "Kurze Reichweite"
+      },
+      "empty": {
+        "name": "Bestand leer"
+      }
+    }
+  }
+}
