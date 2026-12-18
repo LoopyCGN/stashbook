@@ -27,7 +27,7 @@ Todas las capturas muestran datos ficticios.
 
 ## Instalación
 
-**[Descargar Stashbook v1.0.0](https://github.com/LoopyCGN/stashbook/releases/tag/v1.0.0)** · Código fuente e imágenes Docker para Linux en AMD64 y ARM64.
+**[Descargar Stashbook v1.0.1](https://github.com/LoopyCGN/stashbook/releases/tag/v1.0.1)** · Código fuente e imágenes Docker para Linux en AMD64 y ARM64.
 
 ### Docker Compose
 

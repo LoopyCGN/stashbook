@@ -393,7 +393,7 @@ def create_app(config=None):
                 flash(tr("Einstellungen gespeichert."), "success")
                 return redirect(url_for("admin"), code=303)
         return render_template(
-            "admin.html", version=maintenance.VERSION, csrf_token=_csrf_token(), error=error, example_cents=1500,
+            "admin.html", csrf_token=_csrf_token(), error=error, example_cents=1500,
             currencies=preferences.CURRENCIES, units=preferences.UNITS,
             windows=preferences.WINDOWS, periods=preferences.PERIODS,
         ), 400 if error else 200

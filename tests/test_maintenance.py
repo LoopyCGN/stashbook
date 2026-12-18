@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 from app import create_app
 import backups
+import maintenance
 import settings
 
 
@@ -175,8 +176,11 @@ class MaintenanceTests(unittest.TestCase):
 
     @patch("maintenance.urlopen")
     def test_versions_check_only_when_requested(self, fetch):
-        self.assertIn(b"v1.0.0", self.client.get("/admin").data)
-        self.client.get(URL)
+        version = f"v{maintenance.VERSION}"
+        overview = self.client.get("/admin").get_data(as_text=True)
+        self.assertIn(URL, overview)
+        self.assertNotIn(version, overview)
+        self.assertIn(f"Stashbook · {version}", self.client.get(URL).get_data(as_text=True))
         fetch.assert_not_called()
         fetch.return_value = BytesIO(b'[{"name":"v1.9.0"},{"name":"v1.10.0"},{"name":"v2.0.0-beta"}]')
         post(self.client, action="updates")

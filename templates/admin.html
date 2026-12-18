@@ -26,7 +26,7 @@
     <a class="profile-link" href="{{ url_for('tools.manage') }}">
       {{ icon('settings', 23) }}
       <span><strong>{{ _('Daten und Sicherheit') }}</strong>
-        {{ _('Import, Export, Sicherungen und App-Schutz') if not g.profile or g.profile.id == 1 else _('Import und Export') }} · v{{ version }}
+        {{ _('Import, Export, Sicherungen und App-Schutz') if not g.profile or g.profile.id == 1 else _('Import und Export') }}
       </span>{{ icon('arrow', 20) }}
     </a>
     <p class="lead">{{ _('Die folgenden Einstellungen gelten auf allen Geräten für dein Profil.') if g.profile else _('Die folgenden Einstellungen gelten für alle Geräte, die diesen Stashbook-Server nutzen.') }}</p>

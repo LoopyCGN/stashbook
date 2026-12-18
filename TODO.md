@@ -1,6 +1,6 @@
 # Stashbook – Roadmap und Aufgaben
 
-Stand **v1.0.0**. Die [README](README.md) beschreibt Funktionen und Installation.
+Stand **v1.0.1**. Die [README](README.md) beschreibt Funktionen und Installation.
 
 ## v0.8.0 – Bestand im Alltag
 
@@ -105,6 +105,10 @@ Geprüft mit automatisierten Tests und in Chromium auf dem Desktop und im simuli
 - [x] Docker-Image, Benutzer, Release-Workflow, Compose, Portainer, systemd und Update-Skript auf Stashbook umgestellt.
 - [x] Neuinstallation mit individuellem Port getestet. Docker-Tests auf AMD64 und Build für ARM64.
 - [ ] Installation auf echten Geräten mit Portainer und systemd prüfen.
+
+## v1.0.1 – Einstellungen
+
+- [x] Die Versionsnummer erscheint nur noch unten auf der Seite „Daten und Sicherheit“ bei der Updateprüfung.
 
 ## Später – Weitere Erweiterungen
 
