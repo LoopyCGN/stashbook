@@ -134,6 +134,26 @@ def rounded_cents(amount):
     return daily_average(amount.numerator, amount.denominator)
 
 
+def low_stock(remaining_mg):
+    return 0 < remaining_mg <= (preferences.current().warning_mg or 0)
+
+
+def inventory_coverage(today, purchases, deductions, stock):
+    end = today.isoformat()
+    dates = [row["purchased_on"] for row in purchases]
+    daily = defaultdict(int)
+    for row in deductions:
+        dates.append(row["deducted_on"])
+        if row["reason"] == "consumption":
+            daily[date.fromisoformat(row["deducted_on"])] += row["amount_mg"]
+    first = min((day for day in dates if day <= end), default=None)
+    result = coverage(today, date.fromisoformat(first) if first else None, daily, stock)
+    threshold = preferences.current().warning_days
+    days = result["coverage"]
+    result["low_coverage"] = threshold is not None and days is not None and days <= threshold
+    return result
+
+
 def coverage(today, first_booking, daily, stock):
     window = preferences.current().coverage_days
     start = max(today - timedelta(days=window - 1), first_booking) if first_booking else today

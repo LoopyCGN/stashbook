@@ -307,6 +307,12 @@ docker compose -p stashbook exec stashbook flask --app app:create_app reset-app-
 
 Ohne Docker verwende `.venv/bin/flask --app app:create_app reset-app-password` mit derselben Datenbank wie der Dienst. In Portainer führe `flask --app app:create_app reset-app-password` in der Containerkonsole aus.
 
+### REST-API
+
+Unter **Einstellungen → Daten und Sicherheit → REST-API** erstellst und widerrufst du Leseschlüssel für das aktuelle Profil. Für Bestandswarnungen genügt **Nur Status**. Die [API-Anleitung](api.md) erklärt die Freigabe einzelner Sorten, die Abfragen und die Bedeutung der Warnungen.
+
+Die Schlüssel funktionieren auch bei gesperrter App. Änderungen an der Profil-PIN widerrufen die Schlüssel dieses Profils. Ein Wechsel des Profilmodus, Änderungen am App-Schutz und die Wiederherstellung einer Sicherung widerrufen alle Schlüssel. Stashbook entfernt die Schlüssel aus den über die App erstellten Sicherungen.
+
 ### Sichern und wiederherstellen
 
 - **Sichern und herunterladen** legt eine geprüfte SQLite-Kopie auf dem Server an und bietet sie zum Herunterladen an. Sie umfasst alle Profile mit PIN-Hashes, Profilbildern, Einkäufen, Verlauf, Einstellungen und Fotos. Sitzungstoken und Rückgängig-Aktionen werden entfernt. Bewahre mindestens eine Kopie geschützt außerhalb des Servers auf.

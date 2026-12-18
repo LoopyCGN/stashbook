@@ -46,7 +46,7 @@ def snapshot(source, kind):
                 closing(sqlite3.connect(temp)) as copy:
             db.backup(copy)
             with copy:
-                for table in ("profile_session", "app_session", "quick_undo"):
+                for table in ("profile_session", "app_session", "quick_undo", "api_key"):
                     copy.execute(f"DELETE FROM {table}")
             if copy.execute("PRAGMA quick_check").fetchall() != [("ok",)] or \
                     copy.execute("PRAGMA foreign_key_check").fetchone():
@@ -76,7 +76,7 @@ def restore(db, source, name):
     if not db.execute("SELECT id FROM saved.user_profile WHERE id=1").fetchone():
         raise ValueError(tr("Die Datenbankprüfung ist fehlgeschlagen."))
     snapshot(source, "before")
-    for table in ("profile_session", "app_session", "quick_undo", *reversed(TABLES)):
+    for table in ("profile_session", "app_session", "quick_undo", "api_key", *reversed(TABLES)):
         db.execute(f"DELETE FROM main.{table}")
     for table, names in columns.items():
         db.execute(f"INSERT INTO main.{table} ({names}) SELECT {names} FROM saved.{table}")

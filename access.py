@@ -66,22 +66,31 @@ def can_manage(db):
     return True
 
 
-def authorize(db):
-    """Call inside a write transaction. Confirm the current administrator's credentials."""
+def authorize_profile(db):
+    """Confirm the current profile and credentials under the write lock."""
     enabled = bool(db.execute("SELECT pin_hash IS NOT NULL FROM user_profile WHERE id=1").fetchone()[0])
-    if enabled != g.profiles_enabled or not can_manage(db):
+    if enabled != g.profiles_enabled:
         abort(403)
     _verify(db)
-    if g.profiles_enabled:
-        if not db.execute(profiles.SESSION_SQL, (profiles.session_digest(), int(time.time()))).fetchone():
+    if enabled:
+        profile = db.execute(profiles.SESSION_SQL, (profiles.session_digest(), int(time.time()))).fetchone()
+        if not profile or profile["id"] != g.profile["id"]:
             abort(403)
-        profiles.verify(db, 1)
+        profiles.verify(db, profile["id"])
+
+
+def authorize(db):
+    """Call inside a write transaction. Confirm the current administrator's credentials."""
+    if not can_manage(db):
+        abort(403)
+    authorize_profile(db)
 
 
 def _replace(db, hashed):
     db.execute("UPDATE app_settings SET password_hash=?, failures=0, retry_at=0", (hashed,))
     db.execute("DELETE FROM app_session")
     db.execute("DELETE FROM profile_session")
+    db.execute("DELETE FROM api_key")
 
 
 def configure(db):
@@ -99,7 +108,7 @@ def configure(db):
 def install(app, get_db, csrf_token, check_csrf):
     @app.before_request
     def guard_application():
-        if request.endpoint in ("static", "service_worker", None):
+        if request.blueprint == "api" or request.endpoint in ("static", "service_worker", None):
             return
         db = get_db()
         g.app_protected = bool(db.execute("SELECT password_hash IS NOT NULL FROM app_settings").fetchone()[0])

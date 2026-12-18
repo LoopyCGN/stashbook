@@ -95,7 +95,7 @@
 .tools .downloads strong { flex: 1; }
 .tools form { margin: 0; }
 .tools input:not([type=checkbox]) { max-width: 100%; font-size: 16px; }
-.tools input[type=password] {
+.tools input[type=password], .tools #api input[type=text] {
   display: block; width: 100%; border: 1px solid var(--line); border-radius: 8px;
   background: var(--surface); color: var(--ink); margin-top: 6px; padding: 11px;
 }
@@ -113,3 +113,8 @@
   padding: 10px 12px; font: 600 14px var(--sans); cursor: pointer; border-radius: 7px; margin-right: 10px;
 }
 .tools section > form:has(+ details) .admin-actions { margin-bottom: 18px; }
+.tools #api { margin-top: 18px; overflow-wrap: anywhere; }
+.tools .api-secret {
+  display: block; padding: 14px; border-radius: 8px; background: var(--tint);
+  overflow-wrap: anywhere; user-select: all; -webkit-user-select: all;
+}

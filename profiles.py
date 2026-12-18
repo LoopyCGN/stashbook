@@ -111,6 +111,7 @@ def verify(db, target):
 def _change_pin(db, target, hashed):
     db.execute("UPDATE user_profile SET pin_hash=?, failures=0, retry_at=0 WHERE id=?", (hashed, target))
     db.execute("DELETE FROM profile_session WHERE profile_id=?", (target,))
+    db.execute("DELETE FROM api_key WHERE profile_id=?", (target,))
 
 
 def has_protected_children(db):
@@ -148,6 +149,7 @@ def _perform(db, action, image):
         if action != "enable" or g.profiles_enabled:
             abort(403)
         values = _identity(db)
+        db.execute("DELETE FROM api_key WHERE profile_id=1")
         db.execute("UPDATE user_profile SET name=?, name_key=?, color=?, minutes=?, return_on_idle=?, "
                    "avatar=?, pin_hash=? WHERE id=1",
                    (*values, image, _new_pin(optional=True)))
@@ -214,6 +216,7 @@ def _perform(db, action, image):
         if db.execute("SELECT 1 FROM user_profile WHERE id<>1").fetchone():
             raise ValueError(tr("Der Profilmodus lässt sich nur mit dem Hauptprofil allein ausschalten."))
         db.execute("DELETE FROM profile_session")
+        db.execute("DELETE FROM api_key")
         db.execute("UPDATE user_profile SET name=NULL, name_key=NULL, pin_hash=NULL, avatar=NULL, "
                    "color='fern', minutes=15, return_on_idle=1 WHERE id=1")
         _clear_profile()
@@ -229,7 +232,9 @@ def install(app, get_db, csrf_token, check_csrf):
 
     @app.before_request
     def guard():
-        if request.endpoint in ("static", "service_worker", "unlock_app", "lock_app", "app_status", None):
+        if request.blueprint == "api" or request.endpoint in (
+            "static", "service_worker", "unlock_app", "lock_app", "app_status", None
+        ):
             return
         db = get_db()
         g.profiles_enabled = bool(db.execute("SELECT pin_hash IS NOT NULL FROM user_profile WHERE id=1").fetchone()[0])

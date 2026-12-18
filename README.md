@@ -17,6 +17,7 @@
 | Statistik | Reichweite abschätzen, Verbrauch und konsumfreie Tage nachsehen, Monate vergleichen und das Budget im Blick behalten. |
 | Profile | Getrennte Bestände mit jeweils eigener optionaler PIN führen. Auf Wunsch die gesamte App per PIN oder Passwort sperren. |
 | Daten | Manuell oder automatisch inklusive Fotos sichern, eine Sicherung zurückspielen, CSV und JSON exportieren und Käufe mit Vorschau importieren. |
+| [REST-API](docs/api.md) ab v1.1 | Bestand, Reichweite und Warnungen mit einem Leseschlüssel pro Anwendung abfragen. Sortendetails separat freigeben. |
 | Geräte | Deutsch, Englisch oder Spanisch wählen. Helles und dunkles Design sowie eine optional installierbare Web-App nutzen. |
 
 | Statistik und Budget | Smartphone |
@@ -27,7 +28,7 @@ Alle Screenshots zeigen erfundene Beispieldaten.
 
 ## Installation
 
-**[Stashbook v1.0.1 herunterladen](https://github.com/LoopyCGN/stashbook/releases/tag/v1.0.1)** · Quellcode und Docker-Images für Linux auf AMD64 und ARM64.
+**[Stashbook v1.1.0 herunterladen](https://github.com/LoopyCGN/stashbook/releases/tag/v1.1.0)** · Quellcode und Docker-Images für Linux auf AMD64 und ARM64.
 
 ### Docker Compose
 

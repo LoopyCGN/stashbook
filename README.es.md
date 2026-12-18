@@ -17,6 +17,7 @@
 | Estadísticas | Estimar los días restantes, consultar el consumo y los días sin consumo registrado, comparar meses y seguir el presupuesto. |
 | Perfiles | Separar inventarios y elegir un PIN opcional por perfil. Proteger toda la aplicación con un PIN o contraseña común. |
 | Datos | Programar copias con fotos, restaurar una copia, exportar CSV o JSON y revisar las compras antes de importarlas. |
+| [API REST](docs/api.md) desde v1.1 | Consultar existencias, días de suministro y alertas con una clave por aplicación. Compartir nombres y cantidades por variedad de forma opcional. |
 | Dispositivos | Elegir español, alemán o inglés, cambiar el tema e instalar la aplicación web de forma opcional. |
 
 | Estadísticas y presupuesto | Móvil |
@@ -27,7 +28,7 @@ Todas las capturas muestran datos ficticios.
 
 ## Instalación
 
-**[Descargar Stashbook v1.0.1](https://github.com/LoopyCGN/stashbook/releases/tag/v1.0.1)** · Código fuente e imágenes Docker para Linux en AMD64 y ARM64.
+**[Descargar Stashbook v1.1.0](https://github.com/LoopyCGN/stashbook/releases/tag/v1.1.0)** · Código fuente e imágenes Docker para Linux en AMD64 y ARM64.
 
 ### Docker Compose
 

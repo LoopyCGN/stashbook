@@ -6,7 +6,7 @@
     <label>{{ _('App-PIN oder Passwort') }}<input type="password" name="secret" required maxlength="128" autocomplete="current-password"></label>
   {% endif %}
   {% if credentials and g.profile and g.profile.protected %}
-    <label>{{ _('PIN des Hauptprofils') }}<input type="password" name="pin" inputmode="numeric" required maxlength="8" autocomplete="off"></label>
+    <label>{{ _('Profil-PIN') if action in ('create_key', 'revoke_key') else _('PIN des Hauptprofils') }}<input type="password" name="pin" inputmode="numeric" required maxlength="8" autocomplete="off"></label>
   {% endif %}
 {% endmacro %}
 <!doctype html>
@@ -29,6 +29,14 @@
       <p class="notice {{ category }}" role="status">{{ message }}</p>
     {% endfor %}
     {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+    {% if new_key %}
+      <section class="preview" role="status">
+        <h2>{{ _('API-Schlüssel erstellt') }}</h2>
+        <p>{{ _('Kopiere den Schlüssel jetzt und bewahre ihn sicher auf. Er wird nur einmal angezeigt.') }}</p>
+        <code class="api-secret" dir="ltr">{{ new_key }}</code>
+        <div class="admin-actions"><a href="{{ url_for('tools.manage') }}">{{ _('Fertig') }}</a></div>
+      </section>
+    {% endif %}
     {% if failed and admin %}<p class="notice error" role="alert">{{ _('Die automatische Sicherung ist fehlgeschlagen. Prüfe das Serverprotokoll.') }}</p>{% endif %}
     {% if preview %}
       <section class="preview">
@@ -144,6 +152,32 @@
         <section><p>{{ _('Für die Serververwaltung musst du zuerst die Haupt-PIN über die Serverkonsole festlegen.') }}</p></section>
       {% endif %}
     </div>
+    <section id="api">
+      <h2>{{ _('REST-API') }} · {{ keys|length }}</h2>
+      <p>{{ _('Schlüssel erlauben Lesezugriff auf Gesamtbestand, Reichweite und Warnungen dieses Profils, auch bei gesperrter App. Nutze HTTPS.') }}</p>
+      {% if keys %}
+        <p>{{ _('Eine Änderung der Profil-PIN widerruft die Schlüssel dieses Profils. Änderungen am App-Schutz, ein Wechsel des Profilmodus oder eine Wiederherstellung widerrufen alle Schlüssel.') }}</p>
+      {% endif %}
+      {% for key in keys %}
+        <details>
+          <summary>{{ key.name }} · {{ _('Status und Sorten') if key.include_strains else _('Nur Status') }}</summary>
+          <form method="post">
+            {{ fields('revoke_key', true) }}
+            <input type="hidden" name="key_id" value="{{ key.id }}">
+            <div class="admin-actions"><button>{{ _('Schlüssel widerrufen') }}</button></div>
+          </form>
+        </details>
+      {% endfor %}
+      <details>
+        <summary>{{ _('Neuer API-Schlüssel') }}</summary>
+        <form method="post">
+          <label>{{ _('Name') }}<input type="text" name="name" maxlength="48" autocomplete="off" required placeholder="Home Assistant"></label>
+          <label class="agree"><input type="checkbox" name="include_strains" value="yes">{{ _('Zusätzlich Sortennamen und Restmengen je Sorte freigeben') }}</label>
+          {{ fields('create_key', true) }}
+          <div class="admin-actions"><button>{{ _('Schlüssel erstellen') }}</button></div>
+        </form>
+      </details>
+    </section>
     <section class="version">
       <h2>Stashbook · v{{ version }}</h2>
       {% if admin %}

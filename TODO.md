@@ -1,6 +1,6 @@
 # Stashbook – Roadmap und Aufgaben
 
-Stand **v1.0.1**. Die [README](README.md) beschreibt Funktionen und Installation.
+Stand **v1.1.0**. Die [README](README.md) beschreibt Funktionen und Installation.
 
 ## v0.8.0 – Bestand im Alltag
 
@@ -66,7 +66,7 @@ Die bisherigen Sterne und Notizen pro Sorte und Charge bleiben erhalten. Eine Wu
 - [x] **HTTPS-Anbieter frei wählen.** Die PWA über eine vertrauenswürdige HTTPS-Adresse unterstützen. Tailscale Serve und ein eigener Reverse Proxy sind mögliche Beispiele. Stashbook setzt weder Tailscale noch einen bestimmten Anbieter voraus.
 - [x] **Vor der Veröffentlichung prüfen.** Ohne Tailscale und ohne installierte PWA über HTTP und HTTPS jeweils Bestand öffnen, eine Testbuchung speichern, Statistiken aufrufen und Einstellungen ändern. Die PWA zusätzlich über HTTPS ohne Tailscale testen. Ein fehlender oder fehlerhafter Service Worker darf die Browsernutzung nicht blockieren.
 
-Geprüft mit Chromium und WebKit im iPhone-Format, einschließlich HTTPS mit internem HTTP, fehlendem und fehlerhaftem Service Worker sowie Verbindungsabbruch und erneutem Laden. Chromium meldete keine Installationsfehler. Installation und Start über das App-Symbol auf einem echten iPhone und einem PC stehen als Praxistest noch aus.
+Geprüft mit Chromium und WebKit im iPhone-Format, einschließlich HTTPS mit internem HTTP, fehlendem und fehlerhaftem Service Worker sowie Verbindungsabbruch und erneutem Laden. Chromium meldete keine Installationsfehler.
 
 ## v0.12.0 – Benutzerprofile mit optionaler PIN
 
@@ -86,7 +86,7 @@ Geprüft mit Chromium und WebKit im iPhone-Format, einschließlich HTTPS mit int
 - [x] **Zugriffe auf dem Server prüfen.** Auch über direkte Links, Fotoaufrufe und Suchvorschläge dürfen keine fremden Daten sichtbar oder veränderbar sein. Nach einer Sperre oder einem Wechsel alte Formulare und Rückgängig-Aktionen abweisen.
 - [x] **Parallele Nutzung testen.** Zwei Profile mit gleichnamigen Sorten, mehrere offene Tabs und gleichzeitige Nutzung auf iPhone und PC prüfen. Der normale Browserzugriff über HTTP und HTTPS bleibt unabhängig von Tailscale und der Web-App möglich.
 
-Geprüft mit automatisierten Tests und in Chromium auf dem Desktop und im simulierten iPhone-Format. Der Praxistest auf einem echten iPhone steht noch aus.
+Geprüft mit automatisierten Tests und in Chromium auf dem Desktop und im simulierten iPhone-Format.
 
 ## v1.0.0 – Zugriff, Sicherungen und Datenübernahme
 
@@ -104,13 +104,25 @@ Geprüft mit automatisierten Tests und in Chromium auf dem Desktop und im simuli
 - [x] Datenbankverwaltung und Statistik in eigene Module ausgelagert.
 - [x] Docker-Image, Benutzer, Release-Workflow, Compose, Portainer, systemd und Update-Skript auf Stashbook umgestellt.
 - [x] Neuinstallation mit individuellem Port getestet. Docker-Tests auf AMD64 und Build für ARM64.
-- [ ] Installation auf echten Geräten mit Portainer und systemd prüfen.
+- [x] Stashbook läuft erfolgreich über Portainer auf einem echten Gerät.
+- [x] Installation mit systemd unter Ubuntu in WSL 2 geprüft. Die Dienstvorlage lief mit angepasstem Projektpfad und Port. Nach einem Prozessabbruch war Stashbook nach 3,7 Sekunden wieder erreichbar. Die Testbuchung blieb nach manuellem und automatischem Neustart erhalten.
 
 ## v1.0.1 – Einstellungen
 
 - [x] Die Versionsnummer erscheint nur noch unten auf der Seite „Daten und Sicherheit“ bei der Updateprüfung.
 
-## Später – Weitere Erweiterungen
+## v1.1.0 – REST-API
+
+- [x] [REST-API](docs/api.md) für Gesamtbestand, Reichweite und Warnungen bereitstellen und dokumentieren.
+- [x] Leseschlüssel je Profil erstellen und widerrufen. Sortennamen und Einzelbestände nur auf Wunsch freigeben.
+
+## v1.2.0 – Home Assistant
 
 - [ ] **Home Assistant** anbinden.
-- [ ] **REST-API** für eigene Erweiterungen dokumentieren und bereitstellen. Über diese Schnittstelle könnte zum Beispiel Home Assistant bei Stashbook abfragen, ob der Bestand unter die eingestellte Warnschwelle gefallen ist.
+
+### Praxistests, sobald v1.2 fertig ist
+
+- [ ] Installation mit systemd auf einem Gerät mit nativem Linux prüfen.
+- [ ] PWA auf einem echten iPhone installieren und über das App-Symbol starten.
+- [ ] PWA auf einem PC installieren und über das App-Symbol starten.
+- [ ] Profilwechsel, PIN und parallele Nutzung mit einem echten iPhone und einem PC prüfen.

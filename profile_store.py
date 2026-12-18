@@ -19,6 +19,14 @@ CREATE TABLE IF NOT EXISTS profile_session (
     profile_id INTEGER NOT NULL REFERENCES user_profile(id) ON DELETE CASCADE,
     last_active INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS api_key (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    profile_id INTEGER NOT NULL REFERENCES user_profile(id) ON DELETE CASCADE,
+    digest TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL COLLATE NOCASE,
+    include_strains INTEGER NOT NULL CHECK (include_strains IN (0,1)),
+    UNIQUE(profile_id, name)
+);
 """
 
 STRAIN = """
@@ -63,22 +71,25 @@ def migrate(db, preferences_schema, extra_quick_schema):
 
 # One connection per request. Reads and ownership checks before writes use
 # these private views. All dependent ownership follows the strain.
-_VIEWS = """
-CREATE TEMP VIEW active_strain AS SELECT * FROM strain WHERE profile_id=current_profile();
-CREATE TEMP VIEW active_batch AS SELECT * FROM strain_batch WHERE strain_id IN (SELECT id FROM active_strain);
-CREATE TEMP VIEW active_purchase AS SELECT * FROM purchase WHERE strain_id IN (SELECT id FROM active_strain);
-CREATE TEMP VIEW active_balance AS SELECT * FROM purchase_balance WHERE id IN (SELECT id FROM active_purchase);
-CREATE TEMP VIEW active_deduction AS SELECT * FROM deduction WHERE purchase_id IN (SELECT id FROM active_purchase);
-CREATE TEMP VIEW active_rating AS SELECT * FROM rating
-    WHERE strain_id IN (SELECT id FROM active_strain) OR batch_id IN (SELECT id FROM active_batch);
-CREATE TEMP VIEW active_photo AS SELECT * FROM photo
-    WHERE strain_id IN (SELECT id FROM active_strain) OR batch_id IN (SELECT id FROM active_batch);
-"""
+_VIEWS = (
+    "CREATE TEMP VIEW active_strain AS SELECT * FROM strain WHERE profile_id=current_profile()",
+    "CREATE TEMP VIEW active_batch AS SELECT * FROM strain_batch WHERE strain_id IN (SELECT id FROM active_strain)",
+    "CREATE TEMP VIEW active_purchase AS SELECT * FROM purchase WHERE strain_id IN (SELECT id FROM active_strain)",
+    "CREATE TEMP VIEW active_balance AS SELECT * FROM purchase_balance WHERE id IN (SELECT id FROM active_purchase)",
+    "CREATE TEMP VIEW active_deduction AS SELECT * FROM deduction WHERE purchase_id IN (SELECT id FROM active_purchase)",
+    "CREATE TEMP VIEW active_rating AS SELECT * FROM rating "
+    "WHERE strain_id IN (SELECT id FROM active_strain) OR batch_id IN (SELECT id FROM active_batch)",
+    "CREATE TEMP VIEW active_photo AS SELECT * FROM photo "
+    "WHERE strain_id IN (SELECT id FROM active_strain) OR batch_id IN (SELECT id FROM active_batch)",
+)
 
 
 def bind(db, profile_id):
     db.create_function("current_profile", 0, lambda: profile_id, deterministic=True)
-    db.executescript(_VIEWS)
+    # executescript would commit an API request's read transaction between
+    # checking its key and reading the associated inventory.
+    for view in _VIEWS:
+        db.execute(view)
 
 
 def delete(db, profile_id):

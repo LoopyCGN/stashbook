@@ -17,6 +17,7 @@ from flask import (
 )
 
 import access
+import api
 import backups
 import catalog_lookup
 import database
@@ -299,12 +300,15 @@ def create_app(config=None):
 
     access.install(app, _db, _csrf_token, _check_csrf)
     users.install(app, _db, _csrf_token, _check_csrf)
+    api.install(app, _db)
     maintenance.install(app, _db, _csrf_token, _check_csrf)
     backups.install(app)
 
     @app.before_request
     def load_preferences():
-        if request.endpoint in ("static", "service_worker", "unlock_app", "lock_app", "app_status", None):
+        if request.blueprint == "api" or request.endpoint in (
+            "static", "service_worker", "unlock_app", "lock_app", "app_status", None
+        ):
             return
         if not g.get("locked"):
             profile_store.bind(_db(), g.profile["id"] if g.profile else 1)
@@ -508,7 +512,7 @@ def create_app(config=None):
             active = [lot for lot in lots if lot["remaining_mg"] > 0]
             strain["remaining_mg"] = sum(lot["remaining_mg"] for lot in lots)
             strain["is_in_stock"] = bool(active)
-            strain["low_stock"] = 0 < strain["remaining_mg"] <= (g.preferences.warning_mg or 0)
+            strain["low_stock"] = reports.low_stock(strain["remaining_mg"])
             groups = {}
             for lot in active:
                 groups.setdefault(lot["batch_id"], []).append(lot)
@@ -579,13 +583,8 @@ def create_app(config=None):
         ).fetchall()]
         today = date.today()
         window_end = today.isoformat()
-        first_dates = [row["purchased_on"] for row in purchases] + [row["deducted_on"] for row in deductions]
-        first_booking = min((date.fromisoformat(day) for day in first_dates if day <= window_end), default=None)
-        daily = defaultdict(int)
         for row in deductions:
             events_by_strain[row["strain_id"]].append({"day": row["deducted_on"], **row})
-            if row["reason"] == "consumption":
-                daily[date.fromisoformat(row["deducted_on"])] += row["amount_mg"]
         movements = deductions.copy()
         for row in reports.stocktakes(db):
             entry = dict(row, reason="stocktake", day=row["checked_on"], deducted_on=row["checked_on"])
@@ -593,7 +592,7 @@ def create_app(config=None):
             movements.append(entry)
         movements.sort(key=lambda e: (e["deducted_on"], e["booked_at"] or "", e["reason"] == "stocktake", e["id"]), reverse=True)
         total_mg = sum(row["remaining_mg"] for row in strains)
-        coverage = reports.coverage(today, first_booking, daily, total_mg)
+        coverage = reports.inventory_coverage(today, purchases, deductions, total_mg)
         for rows in events_by_strain.values():
             rows.sort(key=lambda e: (e["day"], e["booked_at"] or "", e["reason"] != "purchase",
                                      e["reason"] == "stocktake", e["id"]), reverse=True)
@@ -624,8 +623,7 @@ def create_app(config=None):
             events_by_strain=events_by_strain, stock_value=reports.rounded_cents(total_value), end_date=end_date,
             shops=sorted(shops.values(), key=str.casefold),
             storage_places=sorted(storage_places.values(), key=str.casefold),
-            low_coverage=(g.preferences.warning_days is not None and end_days is not None
-                          and end_days <= g.preferences.warning_days),
+            low_coverage=coverage["low_coverage"],
             edit_entry=next((d for d in deductions if str(d["id"]) == request.args.get("buchung")), None),
             results=results, q=q, search_error=search_error, today=window_end,
             total_mg=total_mg, coverage_days=coverage['coverage'], csrf_token=_csrf_token(),

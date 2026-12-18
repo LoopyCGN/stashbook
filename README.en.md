@@ -17,6 +17,7 @@
 | Statistics | Estimate days left, see daily usage and days without recorded use, compare months and track a budget. |
 | Profiles | Keep separate inventories with optional PINs. Protect the whole app with a shared PIN or password if you choose. |
 | Data | Schedule backups with photos, restore a snapshot, export CSV or JSON and review purchases before importing. |
+| [REST API](docs/api.md) from v1.1 | Read stock levels, days of supply and alerts using a separate key per application. Optionally share strain names and amounts. |
 | Devices | Choose German, English or Spanish, use light or dark mode and optionally install the web app. |
 
 | Statistics and budget | Mobile |
@@ -27,7 +28,7 @@ All screenshots use fictional data.
 
 ## Installation
 
-**[Download Stashbook v1.0.1](https://github.com/LoopyCGN/stashbook/releases/tag/v1.0.1)** · Source code and Docker images for Linux on AMD64 and ARM64.
+**[Download Stashbook v1.1.0](https://github.com/LoopyCGN/stashbook/releases/tag/v1.1.0)** · Source code and Docker images for Linux on AMD64 and ARM64.
 
 ### Docker Compose
 

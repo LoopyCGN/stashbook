@@ -5,6 +5,7 @@
 !Dockerfile
 !.dockerignore
 !access.py
+!api.py
 !app.py
 !backups.py
 !catalog_lookup.py

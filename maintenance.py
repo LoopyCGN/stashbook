@@ -10,11 +10,12 @@ from flask import (
 )
 
 import access
+import api
 import backups
 from i18n import translate as tr
 import transfers
 
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 REPOSITORY = "LoopyCGN/stashbook"
 
 
@@ -44,7 +45,7 @@ def install(app, get_db, csrf_token, check_csrf):
     def manage():
         db = get_db()
         admin = access.can_manage(db)
-        preview = error = None
+        preview = error = new_key = None
         if request.method == "POST":
             request.max_content_length = 4 * transfers.LIMIT
             request.max_form_memory_size = 4 * transfers.LIMIT
@@ -62,6 +63,16 @@ def install(app, get_db, csrf_token, check_csrf):
                         db.execute("BEGIN IMMEDIATE")
                         count = transfers.apply(db, request.form.get("token", ""))
                     flash(tr("{count} Käufe importiert.", count=count), "success")
+                elif action in ("create_key", "revoke_key"):
+                    with db:
+                        db.execute("BEGIN IMMEDIATE")
+                        access.authorize_profile(db)
+                        if action == "create_key":
+                            new_key = api.create_key(db, request.form)
+                        else:
+                            api.revoke_key(db, request.form.get("key_id", type=int))
+                    if not new_key:
+                        flash(tr("API-Schlüssel widerrufen."), "success")
                 elif action == "updates" and admin:
                     flash(update_message(), "success")
                 elif action in ("security", "schedule", "backup", "restore") and admin:
@@ -91,7 +102,7 @@ def install(app, get_db, csrf_token, check_csrf):
                     flash(tr("Einstellungen gespeichert."), "success")
                 else:
                     abort(403)
-                if preview is None:
+                if preview is None and new_key is None:
                     return redirect(url_for("tools.manage"), code=303)
             except ValueError as exc:
                 error = str(exc)
@@ -108,6 +119,9 @@ def install(app, get_db, csrf_token, check_csrf):
                 error = tr("Sicherungsverzeichnis nicht lesbar.")
         return render_template(
             "tools.html", csrf_token=csrf_token(), admin=admin, preview=preview, error=error,
+            new_key=new_key, keys=db.execute(
+                "SELECT id, name, include_strains FROM api_key WHERE profile_id=current_profile() ORDER BY id"
+            ).fetchall(),
             config_row=db.execute("SELECT interval_days,retention_days FROM app_settings").fetchone(),
             intervals=backups.INTERVALS, retentions=backups.RETENTIONS, saved=saved,
             failed=app.extensions.get("backup_failed"), version=VERSION, repository=REPOSITORY,
