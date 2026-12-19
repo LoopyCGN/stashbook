@@ -4,7 +4,7 @@
 
 **Wie viel ist noch da, wie lange reicht es und was kostet es?** Stashbook verwaltet deinen persönlichen Cannabisbestand auf deinem eigenen Rechner oder Raspberry Pi. Du nutzt es im Browser auf dem PC und dem Smartphone. Käufe, Fotos und Auswertungen bleiben in einer lokalen SQLite-Datenbank. Du brauchst kein Cloud-Konto.
 
-[Installation](#installation) · [Funktionen](#funktionen) · [Handbuch](docs/handbuch.md) · [Roadmap](TODO.md)
+[Installation](#installation) · [Funktionen](#funktionen) · [Handbuch](docs/handbuch.md)
 
 ![Bestandsübersicht mit fünf Beispielsorten, Gesamtbestand, Reichweite, durchschnittlichem und heutigem Verbrauch sowie Bestandswert](docs/screenshots/de-stock.png)
 

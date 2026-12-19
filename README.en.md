@@ -4,7 +4,7 @@
 
 **How much is left, how long will it last and what did it cost?** Stashbook tracks your personal cannabis inventory on your own computer or Raspberry Pi. Open it in a desktop or mobile browser. Purchases, photos and records live in a local SQLite database. No cloud account is required.
 
-[Install](#installation) · [Features](#features) · [User guide in German](docs/handbuch.md) · [Roadmap](TODO.md)
+[Install](#installation) · [Features](#features) · [User guide in German](docs/handbuch.md)
 
 ![Five sample strains with total stock, days left, average daily use, use today and stock value](docs/screenshots/en-stock.png)
 

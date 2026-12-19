@@ -4,7 +4,7 @@
 
 **¿Cuánto te queda, para cuántos días y cuánto te ha costado?** Stashbook gestiona tu inventario personal de cannabis en tu propio ordenador o Raspberry Pi. Accede desde el navegador del móvil o del PC. Las compras, las fotos y los registros se guardan en una base de datos SQLite local. No necesitas una cuenta en la nube.
 
-[Instalación](#instalación) · [Funciones](#funciones) · [Manual en alemán](docs/handbuch.md) · [Hoja de ruta](TODO.md)
+[Instalación](#instalación) · [Funciones](#funciones) · [Manual en alemán](docs/handbuch.md)
 
 ![Cinco variedades de ejemplo con existencias totales, días restantes, consumo medio, consumo de hoy y valor en stock](docs/screenshots/es-stock.png)
 

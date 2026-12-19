@@ -19,3 +19,10 @@ instance/
 backups/
 .ruff_cache/
 /dist/stashbook-home-assistant-*.zip
+
+# Local planning and work files
+/.local/
+[Tt][Oo][Dd][Oo].md
+[Rr][Oo][Aa][Dd][Mm][Aa][Pp].md
+*[Pp]lan.md
+*.local.md
