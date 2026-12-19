@@ -17,8 +17,8 @@
 | Estadísticas | Estimar los días restantes, consultar el consumo y los días sin consumo registrado, comparar meses y seguir el presupuesto. |
 | Perfiles | Separar inventarios y elegir un PIN opcional por perfil. Proteger toda la aplicación con un PIN o contraseña común. |
 | Datos | Programar copias con fotos, restaurar una copia, exportar CSV o JSON y revisar las compras antes de importarlas. |
-| [API REST](docs/api.md) desde v1.1 | Consultar existencias, días de suministro y alertas con una clave por aplicación. Compartir nombres y cantidades por variedad de forma opcional. |
-| [Home Assistant](docs/home-assistant.md#español) desde v1.2 | Consultar días de suministro y existencias totales. Activar otras cuatro entidades si se necesitan. |
+| [API REST](docs/api.md) | Consultar existencias, días de suministro y alertas con una clave por aplicación. Compartir nombres y cantidades por variedad de forma opcional. |
+| [Home Assistant](docs/home-assistant.md#español) | Consultar días de suministro y existencias totales. Activar otras cuatro entidades si se necesitan. |
 | Dispositivos | Elegir español, alemán o inglés, cambiar el tema e instalar la aplicación web de forma opcional. |
 
 | Estadísticas y presupuesto | Móvil |

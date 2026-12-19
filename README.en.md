@@ -17,8 +17,8 @@
 | Statistics | Estimate days left, see daily usage and days without recorded use, compare months and track a budget. |
 | Profiles | Keep separate inventories with optional PINs. Protect the whole app with a shared PIN or password if you choose. |
 | Data | Schedule backups with photos, restore a snapshot, export CSV or JSON and review purchases before importing. |
-| [REST API](docs/api.md) from v1.1 | Read stock levels, days of supply and alerts using a separate key per application. Optionally share strain names and amounts. |
-| [Home Assistant](docs/home-assistant.md#english) from v1.2 | View days of supply and total stock. Enable four additional entities if needed. |
+| [REST API](docs/api.md) | Read stock levels, days of supply and alerts using a separate key per application. Optionally share strain names and amounts. |
+| [Home Assistant](docs/home-assistant.md#english) | View days of supply and total stock. Enable four additional entities if needed. |
 | Devices | Choose German, English or Spanish, use light or dark mode and optionally install the web app. |
 
 | Statistics and budget | Mobile |
