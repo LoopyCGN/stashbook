@@ -29,13 +29,13 @@ Alle Screenshots zeigen erfundene Beispieldaten.
 
 ## Installation
 
-**[Stashbook v1.2.1 herunterladen](https://github.com/LoopyCGN/stashbook/releases/tag/v1.2.1)** · Quellcode und Docker-Images für Linux auf AMD64 und ARM64.
+**[Stashbook v1.2.2 herunterladen](https://github.com/LoopyCGN/stashbook/releases/tag/v1.2.2)** · Quellcode und Docker-Images für Linux auf AMD64 und ARM64.
 
 [![In Home Assistant Marketplace öffnen](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=LoopyCGN&repository=stashbook-home-assistant&category=integration)
 
 ### Docker Compose
 
-Du brauchst Docker mit Compose v2 auf einem Linux-PC oder einem Raspberry Pi mit 64-Bit-System. Lade die [fertige compose.yaml](https://github.com/LoopyCGN/stashbook/releases/download/v1.2.1/compose.yaml) in einen leeren Ordner und öffne dort ein Terminal. Docker lädt das passende Image für AMD64 oder ARM64.
+Du brauchst Docker mit Compose v2 auf einem Linux-PC oder einem Raspberry Pi mit 64-Bit-System. Lade die [fertige compose.yaml](https://github.com/LoopyCGN/stashbook/releases/download/v1.2.2/compose.yaml) in einen leeren Ordner und öffne dort ein Terminal. Docker lädt das passende Image für AMD64 oder ARM64.
 
 ```sh
 docker compose up -d
@@ -53,7 +53,7 @@ STASHBOOK_PORT=8080
 
 Führe `docker compose up -d` erneut aus und öffne in diesem Beispiel `http://192.168.1.50:8080`. Ohne Schutz kann jeder mit Netzwerkzugriff deine Daten lesen und ändern. Beschränke den Zugriff auf vertrauenswürdige Geräte und vermeide eine öffentliche Portfreigabe. HTTP überträgt Inhalte und PINs im Klartext.
 
-**Speicher und Updates.** Das Volume `stashbook_stashbook-data` liegt im Container unter `/app/instance`. Behalte den Projektnamen und die `.env` bei. Lade vor einem Update eine Sicherung auf ein zweites Gerät herunter. Setze dann in der `.env` die gewünschte Version, etwa `IMAGE_TAG=v1.2.1`, und aktualisiere den Container.
+**Speicher und Updates.** Das Volume `stashbook_stashbook-data` liegt im Container unter `/app/instance`. Behalte den Projektnamen und die `.env` bei. Lade vor einem Update eine Sicherung auf ein zweites Gerät herunter. Setze dann in der `.env` die gewünschte Version, etwa `IMAGE_TAG=v1.2.2`, und aktualisiere den Container.
 
 ```sh
 docker compose pull

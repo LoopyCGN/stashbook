@@ -14,7 +14,7 @@ Die benutzerdefinierte Integration verbindet **Stashbook ab v1.2.0** mit Home As
 
 ### Alternative Installation per ZIP und Einrichtung
 
-1. Öffne in Stashbook **Einstellungen → Daten und Sicherheit → REST-API → Home Assistant**. Dort findest du die mit dem Server ausgelieferte ZIP. Die neueste eigenständige ZIP findest du bei den [Integrations-Releases](https://github.com/LoopyCGN/stashbook-home-assistant/releases/latest). Wähle eine der beiden Dateien.
+1. Öffne in Stashbook **Einstellungen → Daten und Sicherheit → REST-API → Home Assistant**. Dort steht die Integrationsversion neben dem ZIP-Download. Der Server liefert die geprüfte Original-ZIP auch offline aus. Server und Integration können unterschiedliche Versionsnummern haben. Die neueste eigenständige ZIP findest du bei den [Integrations-Releases](https://github.com/LoopyCGN/stashbook-home-assistant/releases/latest). Wähle eine der beiden Dateien.
 2. Entpacke die ZIP-Datei in den [Konfigurationsordner von Home Assistant](https://www.home-assistant.io/docs/configuration/), in dem auch `configuration.yaml` liegt. Prüfe, dass dort `custom_components/stashbook/manifest.json` liegt. Wenn du Portainer verwendest, gehört der Ordner ins Konfigurationsvolume von **Home Assistant**. Starte Home Assistant neu.
 3. Öffne in Stashbook das gewünschte Profil. Wähle **REST-API → Neuer API-Schlüssel**, gib einen Namen ein und lasse die zusätzliche Sortenfreigabe ausgeschaltet. Kopiere den einmal angezeigten Schlüssel. Ein bestehender Leseschlüssel des Profils funktioniert ebenfalls.
 4. Wähle in Home Assistant **Einstellungen → Geräte & Dienste → Integration hinzufügen → Stashbook**. Gib einen Anzeigenamen, die Basisadresse und den Schlüssel ein. Beispiel für die Adresse ist `https://stashbook.example.org`. Lass `/api/v1/status` weg. Bei getrennten Docker-Bridge-Netzen zeigt `localhost` auf den Home-Assistant-Container. Läuft Home Assistant im Host-Netzwerk auf demselben Gerät und ist Stashbook am lokalen Port 8080 erreichbar, verwende `http://127.0.0.1:8080`. Passe den Port an deine Installation an.
@@ -55,7 +55,7 @@ Requires Stashbook v1.2.0 or later. Tested with Home Assistant Core 2026.12.2.
 
 For Home Assistant 2026.12.2 or later, [open the Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=LoopyCGN&repository=stashbook-home-assistant&category=integration), connect GitHub if prompted and install the integration. Restart if requested. Continue with step 3. If switching from a manual installation, back up Home Assistant first, keep the existing entry and restart after installation. Use Marketplace updates from then on.
 
-For manual setup use the [latest standalone ZIP](https://github.com/LoopyCGN/stashbook-home-assistant/releases/latest) or the bundled version below.
+The server includes a verified offline ZIP with its own version number. Updating the server leaves your Home Assistant installation unchanged. For manual setup use the [latest standalone ZIP](https://github.com/LoopyCGN/stashbook-home-assistant/releases/latest) or the bundled version below.
 
 1. In Stashbook, open **Settings → Data and security → REST API → Home Assistant** and download the ZIP.
 2. Extract it next to Home Assistant’s `configuration.yaml`. Check for `custom_components/stashbook/manifest.json` and restart Home Assistant.
@@ -70,7 +70,7 @@ Requiere Stashbook v1.2.0 o posterior. Probado con Home Assistant Core 2026.12.2
 
 En Home Assistant 2026.12.2 o posterior, [abre Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=LoopyCGN&repository=stashbook-home-assistant&category=integration), conecta GitHub si se solicita e instala la integración. Reinicia si se solicita y continúa con el paso 3. Si ya usas el ZIP, haz una copia de seguridad antes, conserva la configuración y reinicia tras la instalación. A partir de entonces, actualiza desde Marketplace.
 
-Para la instalación manual, usa el [último ZIP independiente](https://github.com/LoopyCGN/stashbook-home-assistant/releases/latest) o la versión incluida en el servidor.
+El servidor incluye un ZIP verificado con su propio número de versión y disponible sin conexión. Al actualizar el servidor no cambia la instalación de Home Assistant. Para la instalación manual, usa el [último ZIP independiente](https://github.com/LoopyCGN/stashbook-home-assistant/releases/latest) o la versión incluida en el servidor.
 
 1. En Stashbook, abre **Ajustes → Datos y seguridad → API REST → Home Assistant** y descarga el ZIP.
 2. Descomprímelo junto al archivo `configuration.yaml` de Home Assistant. Comprueba que exista `custom_components/stashbook/manifest.json` y reinicia Home Assistant.

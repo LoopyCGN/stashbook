@@ -58,6 +58,7 @@ jobs:
           docker compose up --build --wait --wait-timeout 90
           curl -fsS http://127.0.0.1:8080/admin/tools | grep 'Stashbook' > /dev/null
           curl -fsS http://127.0.0.1:8080/admin/tools/home-assistant.zip -o "$RUNNER_TEMP/stashbook.zip"
+          cmp "$RUNNER_TEMP/stashbook.zip" integration/stashbook-home-assistant-v*.zip
           unzip -p "$RUNNER_TEMP/stashbook.zip" custom_components/stashbook/manifest.json | jq -e '.domain == "stashbook"'
           docker compose exec -T stashbook test -s /app/instance/stashbook.sqlite3
           docker compose exec -T stashbook test ! -e /app/tests
@@ -72,13 +73,13 @@ jobs:
           docker compose -p upgrade -f deploy/portainer.compose.yml up --wait --wait-timeout 90
           curl -fsS http://127.0.0.1:18082/ | grep 'Stashbook' > /dev/null
           sudo test ! -e "$STASHBOOK_DATA_DIR/stashbook.sqlite3"
-      - name: Test a registry install and preserve data on upgrade from v1.2.0
+      - name: Test a registry install and preserve data on upgrade from v1.2.1
         env:
           STASHBOOK_PORT: "18083"
         run: |
           set -euo pipefail
           compose=(docker compose -p registry -f deploy/compose.ghcr.yaml)
-          IMAGE_TAG=v1.2.0 "${compose[@]}" up --wait --wait-timeout 90
+          IMAGE_TAG=v1.2.1 "${compose[@]}" up --wait --wait-timeout 90
           "${compose[@]}" exec -T stashbook python - <<'PY'
           import sqlite3
           with sqlite3.connect("/app/instance/stashbook.sqlite3") as db:

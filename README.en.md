@@ -29,13 +29,13 @@ All screenshots use fictional data.
 
 ## Installation
 
-**[Download Stashbook v1.2.1](https://github.com/LoopyCGN/stashbook/releases/tag/v1.2.1)** · Source code and Docker images for Linux on AMD64 and ARM64.
+**[Download Stashbook v1.2.2](https://github.com/LoopyCGN/stashbook/releases/tag/v1.2.2)** · Source code and Docker images for Linux on AMD64 and ARM64.
 
 [![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=LoopyCGN&repository=stashbook-home-assistant&category=integration)
 
 ### Docker Compose
 
-Install Docker with Compose v2 on a Linux PC or a Raspberry Pi with a 64-bit OS. Save the [ready-to-use compose.yaml](https://github.com/LoopyCGN/stashbook/releases/download/v1.2.1/compose.yaml) in an empty directory and open a terminal there. Docker downloads the matching AMD64 or ARM64 image.
+Install Docker with Compose v2 on a Linux PC or a Raspberry Pi with a 64-bit OS. Save the [ready-to-use compose.yaml](https://github.com/LoopyCGN/stashbook/releases/download/v1.2.2/compose.yaml) in an empty directory and open a terminal there. Docker downloads the matching AMD64 or ARM64 image.
 
 ```sh
 docker compose up -d
@@ -53,7 +53,7 @@ STASHBOOK_PORT=8080
 
 Run `docker compose up -d` again. In this example you would open `http://192.168.1.50:8080`. With no lock enabled, anyone who can reach the app can view and change data. Keep access within a trusted network. Avoid public port forwarding. HTTP carries PINs and content in plain text.
 
-**Storage and updates.** The `stashbook_stashbook-data` volume mounts at `/app/instance`. Keep your project name and `.env`. Before updating, download a backup to another device. Set the desired version in `.env`, for example `IMAGE_TAG=v1.2.1`, then update the container.
+**Storage and updates.** The `stashbook_stashbook-data` volume mounts at `/app/instance`. Keep your project name and `.env`. Before updating, download a backup to another device. Set the desired version in `.env`, for example `IMAGE_TAG=v1.2.2`, then update the container.
 
 ```sh
 docker compose pull

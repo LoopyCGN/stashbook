@@ -1,7 +1,7 @@
 name: stashbook
 services:
   stashbook:
-    image: "ghcr.io/loopycgn/stashbook:${IMAGE_TAG:-v1.2.1}"
+    image: "ghcr.io/loopycgn/stashbook:${IMAGE_TAG:-v1.2.2}"
     restart: unless-stopped
     ports:
       - "${STASHBOOK_BIND_IP:-127.0.0.1}:${STASHBOOK_PORT:-8080}:8080"

@@ -177,16 +177,20 @@ class ApiTests(unittest.TestCase):
         self.assertIn(route.encode(), self.browser.get(TOOLS).data)
         result = self.browser.get(route)
         self.assertEqual(result.mimetype, "application/zip")
-        self.assertIn(maintenance.VERSION, result.headers["Content-Disposition"])
+        self.assertIn(maintenance.HA_FILENAME, result.headers["Content-Disposition"])
+        self.assertIn(f"v{maintenance.HA_VERSION}", self.browser.get(TOOLS).get_data(as_text=True))
+        self.assertEqual(sha256(result.data).hexdigest(), maintenance.HA_DIGEST)
         root = "custom_components/stashbook/"
         with ZipFile(BytesIO(result.data)) as archive:
             self.assertEqual(set(archive.namelist()), {root + filename for filename in (
                 "LICENSE", "manifest.json", "__init__.py", "client.py", "config_flow.py",
                 "sensor.py", "binary_sensor.py", "translations/de.json", "translations/en.json",
-                "translations/es.json",
+                "translations/es.json", "brand/icon.png", "brand/icon@2x.png",
             )})
             manifest = json.loads(archive.read(root + "manifest.json"))
-            self.assertEqual(manifest["version"], maintenance.VERSION)
+            self.assertEqual(manifest["version"], maintenance.HA_VERSION)
+            self.assertEqual(manifest["domain"], "stashbook")
+            self.assertEqual(len(archive.namelist()), len(set(archive.namelist())))
             self.assertTrue(manifest["config_flow"])
             for name in archive.namelist():
                 self.assertNotIn(key.encode(), archive.read(name))

@@ -13,7 +13,7 @@ RUN python -m pip install --no-cache-dir --disable-pip-version-check -r requirem
     && chown 10001:10001 /app/instance
 
 COPY LICENSE *.py ./
-COPY custom_components/ ./custom_components/
+COPY integration/ ./integration/
 COPY i18n/ ./i18n/
 COPY templates/ ./templates/
 COPY static/ ./static/

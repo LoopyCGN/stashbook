@@ -22,12 +22,9 @@
 !transfers.py
 !LICENSE
 !requirements.txt
-!custom_components/
-!custom_components/stashbook/
-!custom_components/stashbook/*.py
-!custom_components/stashbook/manifest.json
-!custom_components/stashbook/translations/
-!custom_components/stashbook/translations/*.json
+!integration/
+!integration/SHA256SUMS
+!integration/stashbook-home-assistant-v*.zip
 !i18n/
 !i18n/*.py
 !i18n/*.json

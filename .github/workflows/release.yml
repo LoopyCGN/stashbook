@@ -86,7 +86,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/images"
-          python -c 'from maintenance import home_assistant_zip; import sys; sys.stdout.buffer.write(home_assistant_zip().getvalue())' > "$RUNNER_TEMP/images/stashbook-home-assistant-$GITHUB_REF_NAME.zip"
+          (cd integration && sha256sum --check SHA256SUMS)
+          cp integration/stashbook-home-assistant-v*.zip "$RUNNER_TEMP/images/"
           cp deploy/compose.ghcr.yaml "$RUNNER_TEMP/images/compose.yaml"
           cd "$RUNNER_TEMP/images"
           for arch in amd64 arm64; do

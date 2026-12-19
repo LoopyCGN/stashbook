@@ -29,13 +29,13 @@ Todas las capturas muestran datos ficticios.
 
 ## Instalación
 
-**[Descargar Stashbook v1.2.1](https://github.com/LoopyCGN/stashbook/releases/tag/v1.2.1)** · Código fuente e imágenes Docker para Linux en AMD64 y ARM64.
+**[Descargar Stashbook v1.2.2](https://github.com/LoopyCGN/stashbook/releases/tag/v1.2.2)** · Código fuente e imágenes Docker para Linux en AMD64 y ARM64.
 
 [![Abrir en Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=LoopyCGN&repository=stashbook-home-assistant&category=integration)
 
 ### Docker Compose
 
-Instala Docker con Compose v2 en un PC con Linux o una Raspberry Pi con sistema de 64 bits. Guarda el [archivo compose.yaml](https://github.com/LoopyCGN/stashbook/releases/download/v1.2.1/compose.yaml) en una carpeta vacía y abre allí una terminal. Docker descarga la imagen correspondiente para AMD64 o ARM64.
+Instala Docker con Compose v2 en un PC con Linux o una Raspberry Pi con sistema de 64 bits. Guarda el [archivo compose.yaml](https://github.com/LoopyCGN/stashbook/releases/download/v1.2.2/compose.yaml) en una carpeta vacía y abre allí una terminal. Docker descarga la imagen correspondiente para AMD64 o ARM64.
 
 ```sh
 docker compose up -d
@@ -53,7 +53,7 @@ STASHBOOK_PORT=8080
 
 Ejecuta de nuevo `docker compose up -d`. En este ejemplo abrirías `http://192.168.1.50:8080`. Sin protección, cualquier persona con acceso puede leer y modificar los datos. Limita el acceso a dispositivos de confianza y evita abrir puertos a Internet. HTTP transmite los datos y el PIN en texto claro.
 
-**Datos y actualizaciones.** El volumen `stashbook_stashbook-data` se monta en `/app/instance`. Conserva el nombre del proyecto y el archivo `.env`. Antes de actualizar, descarga una copia de seguridad en otro dispositivo. Indica la versión deseada en `.env`, por ejemplo `IMAGE_TAG=v1.2.1`, y actualiza el contenedor.
+**Datos y actualizaciones.** El volumen `stashbook_stashbook-data` se monta en `/app/instance`. Conserva el nombre del proyecto y el archivo `.env`. Antes de actualizar, descarga una copia de seguridad en otro dispositivo. Indica la versión deseada en `.env`, por ejemplo `IMAGE_TAG=v1.2.2`, y actualiza el contenedor.
 
 ```sh
 docker compose pull
