@@ -18,7 +18,7 @@
 | Profiles | Keep separate inventories with optional PINs. Protect the whole app with a shared PIN or password if you choose. |
 | Data | Schedule backups with photos, restore a snapshot, export CSV or JSON and review purchases before importing. |
 | [REST API](docs/api.md) from v1.1 | Read stock levels, days of supply and alerts using a separate key per application. Optionally share strain names and amounts. |
-| [Home Assistant](docs/home-assistant.md#english) from v1.2 | Track stock and days of supply. Trigger automations when stock runs low or runs out. |
+| [Home Assistant](docs/home-assistant.md#english) from v1.2 | View days of supply and total stock. Enable four additional entities if needed. |
 | Devices | Choose German, English or Spanish, use light or dark mode and optionally install the web app. |
 
 | Statistics and budget | Mobile |
@@ -29,15 +29,15 @@ All screenshots use fictional data.
 
 ## Installation
 
-**[Download Stashbook v1.2.0](https://github.com/LoopyCGN/stashbook/releases/tag/v1.2.0)** · Source code and Docker images for Linux on AMD64 and ARM64.
+**[Download Stashbook v1.2.1](https://github.com/LoopyCGN/stashbook/releases/tag/v1.2.1)** · Source code and Docker images for Linux on AMD64 and ARM64.
 
 ### Docker Compose
 
-Install Docker with Compose v2 on a PC or a Raspberry Pi running a 64-bit OS. Choose **Code → Download ZIP**, extract the archive and open a terminal in the folder containing [compose.yaml](compose.yaml). This builds the image from source.
+Install Docker with Compose v2 on a Linux PC or a Raspberry Pi with a 64-bit OS. Save the [ready-to-use compose.yaml](https://github.com/LoopyCGN/stashbook/releases/download/v1.2.1/compose.yaml) in an empty directory and open a terminal there. Docker downloads the matching AMD64 or ARM64 image.
 
 ```sh
-docker compose -p stashbook up -d --build
-docker compose -p stashbook ps
+docker compose up -d
+docker compose ps
 ```
 
 Open [http://localhost:8080](http://localhost:8080) on the same machine. The first inventory is empty. Select **EN** in the language menu. Go to **Settings → Data and security** to enable the optional app lock. Record a purchase to add your first strain.
@@ -49,9 +49,18 @@ STASHBOOK_BIND_IP=192.168.1.50
 STASHBOOK_PORT=8080
 ```
 
-Run `docker compose -p stashbook up -d` again. In this example you would open `http://192.168.1.50:8080`. With no lock enabled, anyone who can reach the app can view and change data. Keep access within a trusted network. Avoid public port forwarding. HTTP carries PINs and content in plain text.
+Run `docker compose up -d` again. In this example you would open `http://192.168.1.50:8080`. With no lock enabled, anyone who can reach the app can view and change data. Keep access within a trusted network. Avoid public port forwarding. HTTP carries PINs and content in plain text.
 
-**Updates and storage.** The Docker volume `stashbook_stashbook-data` mounts at `/app/instance`. Keep the same project name. Back up your data, extract the new source, copy your `.env` and repeat the command with `--build`. Stop with `docker compose -p stashbook stop`. Check logs with `docker compose -p stashbook logs --tail=80`. Running `down -v` deletes the volume and its backups.
+**Storage and updates.** The `stashbook_stashbook-data` volume mounts at `/app/instance`. Keep your project name and `.env`. Before updating, download a backup to another device. Set the desired version in `.env`, for example `IMAGE_TAG=v1.2.1`, then update the container.
+
+```sh
+docker compose pull
+docker compose up -d
+```
+
+With `IMAGE_TAG=stable`, each pull fetches the latest stable version. Stop with `docker compose stop` and check logs with `docker compose logs --tail=80`. **`down -v` deletes the volume and its local backups.**
+
+**Build from source.** Extract the source archive, open the project directory containing the [build configuration](compose.yaml) and run `docker compose -p stashbook up -d --build`. Keep your current project name for existing stacks.
 
 [Portainer](docs/portainer.md#english)
 

@@ -127,6 +127,8 @@ Geprüft mit automatisierten Tests und in Chromium auf dem Desktop und im simuli
 
 - [x] Bei neuen Einrichtungen nur Reichweite und Gesamtbestand aktivieren. Die vier zusätzlichen Entitäten bleiben optional. Bestehende Einstellungen bleiben erhalten.
 - [x] Einrichtung der ZIP v1.2.0 mit Home Assistant Container und Stashbook auf demselben Raspberry Pi über Portainer erprobt.
+- [x] [Compose-Vorlage](deploy/compose.ghcr.yaml) mit fertigem Image bereitstellen und die [Portainer-Installation](docs/portainer.md) in drei Sprachen dokumentieren.
+- [x] Neuinstallation und Update von v1.2.0 mit einem gespeicherten Testeintrag auf AMD64 und ARM64 in GitHub Actions prüfen.
 
 ### Praxistests nach v1.2
 

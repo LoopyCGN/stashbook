@@ -18,7 +18,7 @@
 | Perfiles | Separar inventarios y elegir un PIN opcional por perfil. Proteger toda la aplicación con un PIN o contraseña común. |
 | Datos | Programar copias con fotos, restaurar una copia, exportar CSV o JSON y revisar las compras antes de importarlas. |
 | [API REST](docs/api.md) desde v1.1 | Consultar existencias, días de suministro y alertas con una clave por aplicación. Compartir nombres y cantidades por variedad de forma opcional. |
-| [Home Assistant](docs/home-assistant.md#español) desde v1.2 | Consultar existencias y días de suministro. Activar automatizaciones cuando queden pocas existencias o se agoten. |
+| [Home Assistant](docs/home-assistant.md#español) desde v1.2 | Consultar días de suministro y existencias totales. Activar otras cuatro entidades si se necesitan. |
 | Dispositivos | Elegir español, alemán o inglés, cambiar el tema e instalar la aplicación web de forma opcional. |
 
 | Estadísticas y presupuesto | Móvil |
@@ -29,15 +29,15 @@ Todas las capturas muestran datos ficticios.
 
 ## Instalación
 
-**[Descargar Stashbook v1.2.0](https://github.com/LoopyCGN/stashbook/releases/tag/v1.2.0)** · Código fuente e imágenes Docker para Linux en AMD64 y ARM64.
+**[Descargar Stashbook v1.2.1](https://github.com/LoopyCGN/stashbook/releases/tag/v1.2.1)** · Código fuente e imágenes Docker para Linux en AMD64 y ARM64.
 
 ### Docker Compose
 
-Instala Docker con Compose v2 en un PC o en una Raspberry Pi con sistema de 64 bits. Selecciona **Code → Download ZIP**, descomprime el archivo y abre una terminal en la carpeta que contiene [compose.yaml](compose.yaml). La imagen se construye a partir del código fuente.
+Instala Docker con Compose v2 en un PC con Linux o una Raspberry Pi con sistema de 64 bits. Guarda el [archivo compose.yaml](https://github.com/LoopyCGN/stashbook/releases/download/v1.2.1/compose.yaml) en una carpeta vacía y abre allí una terminal. Docker descarga la imagen correspondiente para AMD64 o ARM64.
 
 ```sh
-docker compose -p stashbook up -d --build
-docker compose -p stashbook ps
+docker compose up -d
+docker compose ps
 ```
 
 Abre [http://localhost:8080](http://localhost:8080) en el mismo equipo. El inventario inicial está vacío. Elige **ES** en el menú de idiomas. En **Ajustes → Datos y seguridad** puedes activar el bloqueo. Pulsa **Registrar compra** para añadir tu primera variedad.
@@ -49,9 +49,18 @@ STASHBOOK_BIND_IP=192.168.1.50
 STASHBOOK_PORT=8080
 ```
 
-Ejecuta de nuevo `docker compose -p stashbook up -d`. En este ejemplo abrirías `http://192.168.1.50:8080`. Sin protección, cualquier persona con acceso puede leer y modificar los datos. Limita el acceso a dispositivos de confianza y evita abrir puertos a Internet. HTTP transmite los datos y el PIN en texto claro.
+Ejecuta de nuevo `docker compose up -d`. En este ejemplo abrirías `http://192.168.1.50:8080`. Sin protección, cualquier persona con acceso puede leer y modificar los datos. Limita el acceso a dispositivos de confianza y evita abrir puertos a Internet. HTTP transmite los datos y el PIN en texto claro.
 
-**Actualizaciones y almacenamiento.** El volumen `stashbook_stashbook-data` se monta en `/app/instance`. Conserva el nombre del proyecto. Haz una copia de seguridad, descomprime la versión nueva, copia tu `.env` y repite el comando con `--build`. Para detener el servicio, usa `docker compose -p stashbook stop`. Consulta el registro con `docker compose -p stashbook logs --tail=80`. El comando `down -v` elimina el volumen y sus copias.
+**Datos y actualizaciones.** El volumen `stashbook_stashbook-data` se monta en `/app/instance`. Conserva el nombre del proyecto y el archivo `.env`. Antes de actualizar, descarga una copia de seguridad en otro dispositivo. Indica la versión deseada en `.env`, por ejemplo `IMAGE_TAG=v1.2.1`, y actualiza el contenedor.
+
+```sh
+docker compose pull
+docker compose up -d
+```
+
+Con `IMAGE_TAG=stable`, cada descarga obtiene la última versión estable. Usa `docker compose stop` para detener el servicio y `docker compose logs --tail=80` para ver el registro. **`down -v` elimina el volumen y sus copias locales.**
+
+**Compilar desde el código fuente.** Descomprime el código, abre la carpeta con la [configuración de compilación](compose.yaml) y ejecuta `docker compose -p stashbook up -d --build`. Si ya tienes una pila, mantén el nombre del proyecto.
 
 [Portainer](docs/portainer.md#español)
 

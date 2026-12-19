@@ -18,7 +18,7 @@
 | Profile | Getrennte Bestände mit jeweils eigener optionaler PIN führen. Auf Wunsch die gesamte App per PIN oder Passwort sperren. |
 | Daten | Manuell oder automatisch inklusive Fotos sichern, eine Sicherung zurückspielen, CSV und JSON exportieren und Käufe mit Vorschau importieren. |
 | [REST-API](docs/api.md) ab v1.1 | Bestand, Reichweite und Warnungen mit einem Leseschlüssel pro Anwendung abfragen. Sortendetails separat freigeben. |
-| [Home Assistant](docs/home-assistant.md) ab v1.2 | Bestand und Reichweite anzeigen und Automationen bei knappem oder leerem Bestand auslösen. |
+| [Home Assistant](docs/home-assistant.md) ab v1.2 | Reichweite und Gesamtbestand anzeigen. Vier weitere Entitäten bei Bedarf aktivieren. |
 | Geräte | Deutsch, Englisch oder Spanisch wählen. Helles und dunkles Design sowie eine optional installierbare Web-App nutzen. |
 
 | Statistik und Budget | Smartphone |
@@ -29,15 +29,15 @@ Alle Screenshots zeigen erfundene Beispieldaten.
 
 ## Installation
 
-**[Stashbook v1.2.0 herunterladen](https://github.com/LoopyCGN/stashbook/releases/tag/v1.2.0)** · Quellcode und Docker-Images für Linux auf AMD64 und ARM64.
+**[Stashbook v1.2.1 herunterladen](https://github.com/LoopyCGN/stashbook/releases/tag/v1.2.1)** · Quellcode und Docker-Images für Linux auf AMD64 und ARM64.
 
 ### Docker Compose
 
-Du brauchst Docker mit Compose v2 auf einem PC oder einem Raspberry Pi mit 64-Bit-System. Lade diesen Stand über **Code → Download ZIP** herunter, entpacke ihn und öffne ein Terminal im Ordner mit [compose.yaml](compose.yaml). Das Image wird aus dem Quellcode gebaut.
+Du brauchst Docker mit Compose v2 auf einem Linux-PC oder einem Raspberry Pi mit 64-Bit-System. Lade die [fertige compose.yaml](https://github.com/LoopyCGN/stashbook/releases/download/v1.2.1/compose.yaml) in einen leeren Ordner und öffne dort ein Terminal. Docker lädt das passende Image für AMD64 oder ARM64.
 
 ```sh
-docker compose -p stashbook up -d --build
-docker compose -p stashbook ps
+docker compose up -d
+docker compose ps
 ```
 
 Öffne auf demselben Gerät [http://localhost:8080](http://localhost:8080). Beim ersten Start ist der Bestand leer. Unter **Einstellungen → Daten und Sicherheit** kannst du den App-Schutz aktivieren. Mit **Kauf erfassen** legst du die erste Sorte an.
@@ -49,9 +49,18 @@ STASHBOOK_BIND_IP=192.168.1.50
 STASHBOOK_PORT=8080
 ```
 
-Führe `docker compose -p stashbook up -d` erneut aus und öffne in diesem Beispiel `http://192.168.1.50:8080`. Ohne Schutz kann jeder mit Netzwerkzugriff deine Daten lesen und ändern. Beschränke den Zugriff auf vertrauenswürdige Geräte und vermeide eine öffentliche Portfreigabe. HTTP überträgt Inhalte und PINs im Klartext.
+Führe `docker compose up -d` erneut aus und öffne in diesem Beispiel `http://192.168.1.50:8080`. Ohne Schutz kann jeder mit Netzwerkzugriff deine Daten lesen und ändern. Beschränke den Zugriff auf vertrauenswürdige Geräte und vermeide eine öffentliche Portfreigabe. HTTP überträgt Inhalte und PINs im Klartext.
 
-**Betrieb** · Die Daten liegen im Docker-Volume `stashbook_stashbook-data` unter `/app/instance`. Behalte den Projektnamen beim Aktualisieren bei. Sichere die Daten, entpacke den neuen Stand, übernimm deine `.env` und wiederhole den Startbefehl mit `--build`. Zum Anhalten dient `docker compose -p stashbook stop`. Bei Problemen zeigt `docker compose -p stashbook logs --tail=80` das Protokoll. `down -v` löscht das Volume einschließlich der lokalen Sicherungen.
+**Speicher und Updates.** Das Volume `stashbook_stashbook-data` liegt im Container unter `/app/instance`. Behalte den Projektnamen und die `.env` bei. Lade vor einem Update eine Sicherung auf ein zweites Gerät herunter. Setze dann in der `.env` die gewünschte Version, etwa `IMAGE_TAG=v1.2.1`, und aktualisiere den Container.
+
+```sh
+docker compose pull
+docker compose up -d
+```
+
+Mit `IMAGE_TAG=stable` holt jeder Pull den jeweils aktuellen stabilen Stand. `docker compose stop` hält den Dienst an. `docker compose logs --tail=80` zeigt das Protokoll. **`down -v` löscht das Volume samt lokalen Sicherungen.**
+
+**Aus dem Quellcode bauen.** Öffne den entpackten Quellcode mit der [Build-Vorlage](compose.yaml) im Projektordner und führe `docker compose -p stashbook up -d --build` aus. Bei einem bestehenden Stack den bisherigen Projektnamen verwenden.
 
 [Portainer](docs/portainer.md#deutsch) · [Linux und systemd](docs/handbuch.md#dauerbetrieb-mit-systemd-wsllinux)
 
