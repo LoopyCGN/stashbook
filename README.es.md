@@ -6,7 +6,7 @@
 
 [Instalación](#instalación) · [Funciones](#funciones) · [Manual en alemán](docs/handbuch.md) · [Hoja de ruta](TODO.md)
 
-![Inventario con cinco variedades de ejemplo, días restantes y valor de las existencias](docs/screenshots/es-stock.png)
+![Cinco variedades de ejemplo con existencias totales, días restantes, consumo medio, consumo de hoy y valor en stock](docs/screenshots/es-stock.png)
 
 ## Funciones
 
@@ -23,7 +23,7 @@
 
 | Estadísticas y presupuesto | Móvil |
 | --- | --- |
-| [![Tema oscuro con presupuesto mensual y gráfico de consumo](docs/screenshots/es-stats.png)](docs/screenshots/es-stats.png) | [![Inventario en el móvil](docs/screenshots/es-mobile.png)](docs/screenshots/es-mobile.png) |
+| [![Tema oscuro con presupuesto mensual y gráfico de consumo](docs/screenshots/es-stats.png)](docs/screenshots/es-stats.png) | [![Inventario móvil con el consumo de hoy y la opción de descuento rápido](docs/screenshots/es-mobile.png)](docs/screenshots/es-mobile.png) |
 
 Todas las capturas muestran datos ficticios.
 

@@ -6,7 +6,7 @@
 
 [Install](#installation) · [Features](#features) · [User guide in German](docs/handbuch.md) · [Roadmap](TODO.md)
 
-![Inventory with five sample strains, estimated days left and stock value](docs/screenshots/en-stock.png)
+![Five sample strains with total stock, days left, average daily use, use today and stock value](docs/screenshots/en-stock.png)
 
 ## Features
 
@@ -23,7 +23,7 @@
 
 | Statistics and budget | Mobile |
 | --- | --- |
-| [![Dark mode with monthly budget and usage chart](docs/screenshots/en-stats.png)](docs/screenshots/en-stats.png) | [![Mobile inventory](docs/screenshots/en-mobile.png)](docs/screenshots/en-mobile.png) |
+| [![Dark mode with monthly budget and usage chart](docs/screenshots/en-stats.png)](docs/screenshots/en-stats.png) | [![Mobile inventory with today's use and a quick deduction](docs/screenshots/en-mobile.png)](docs/screenshots/en-mobile.png) |
 
 All screenshots use fictional data.
 

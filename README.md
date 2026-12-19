@@ -6,7 +6,7 @@
 
 [Installation](#installation) · [Funktionen](#funktionen) · [Handbuch](docs/handbuch.md) · [Roadmap](TODO.md)
 
-![Bestand mit fünf Beispielsorten, Reichweite und Restwert](docs/screenshots/de-stock.png)
+![Bestandsübersicht mit fünf Beispielsorten, Gesamtbestand, Reichweite, durchschnittlichem und heutigem Verbrauch sowie Bestandswert](docs/screenshots/de-stock.png)
 
 ## Funktionen
 
@@ -23,7 +23,7 @@
 
 | Statistik und Budget | Smartphone |
 | --- | --- |
-| [![Statistik im dunklen Design mit Monatsbudget und Verbrauchsdiagramm](docs/screenshots/de-stats.png)](docs/screenshots/de-stats.png) | [![Mobiler Bestand](docs/screenshots/de-mobile.png)](docs/screenshots/de-mobile.png) |
+| [![Statistik im dunklen Design mit Monatsbudget und Verbrauchsdiagramm](docs/screenshots/de-stats.png)](docs/screenshots/de-stats.png) | [![Mobiler Bestand mit Tagesverbrauch und Schnellabzug](docs/screenshots/de-mobile.png)](docs/screenshots/de-mobile.png) |
 
 Alle Screenshots zeigen erfundene Beispieldaten.
 
