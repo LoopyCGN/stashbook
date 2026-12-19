@@ -130,6 +130,13 @@ Geprüft mit automatisierten Tests und in Chromium auf dem Desktop und im simuli
 - [x] [Compose-Vorlage](deploy/compose.ghcr.yaml) mit fertigem Image bereitstellen und die [Portainer-Installation](docs/portainer.md) in drei Sprachen dokumentieren.
 - [x] Neuinstallation und Update von v1.2.0 mit einem gespeicherten Testeintrag auf AMD64 und ARM64 in GitHub Actions prüfen.
 
+### Home Assistant Marketplace
+
+- [x] [Integration 1.2.2](https://github.com/LoopyCGN/stashbook-home-assistant/releases/tag/1.2.2) separat veröffentlichen. [Installation per Link](https://my.home-assistant.io/redirect/marketplace_repository/?owner=LoopyCGN&repository=stashbook-home-assistant&category=integration) und manueller ZIP-Download sind verfügbar.
+- [x] HACS, Hassfest, Einrichtung mit Home Assistant Core 2026.12.2 und Installation über den Marketplace in einer Testumgebung prüfen.
+- [x] [Katalogantrag](https://github.com/hacs/default/pull/16742) einreichen.
+- [ ] Nach Aufnahme in den Katalog die Installation über die Suche ohne Direktlink testen.
+
 ### Praxistests nach v1.2
 
 - [ ] Installation mit systemd auf einem Gerät mit nativem Linux prüfen.

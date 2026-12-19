@@ -31,6 +31,8 @@ All screenshots use fictional data.
 
 **[Download Stashbook v1.2.1](https://github.com/LoopyCGN/stashbook/releases/tag/v1.2.1)** · Source code and Docker images for Linux on AMD64 and ARM64.
 
+[![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=LoopyCGN&repository=stashbook-home-assistant&category=integration)
+
 ### Docker Compose
 
 Install Docker with Compose v2 on a Linux PC or a Raspberry Pi with a 64-bit OS. Save the [ready-to-use compose.yaml](https://github.com/LoopyCGN/stashbook/releases/download/v1.2.1/compose.yaml) in an empty directory and open a terminal there. Docker downloads the matching AMD64 or ARM64 image.
