@@ -317,7 +317,7 @@ Die Schlüssel funktionieren auch bei gesperrter App. Änderungen an der Profil-
 
 ### Home Assistant
 
-Ab v1.2 findest du unter **REST-API → Home Assistant** die Integration als ZIP-Datei. Ein Schlüssel für **Nur Status** reicht für alle sechs Sensoren. Die [Anleitung für Home Assistant](home-assistant.md) erklärt Installation, Warnungen und Schlüsselwechsel.
+Ab v1.2 findest du unter **REST-API → Home Assistant** die Integration als ZIP-Datei. Für **Reichweite**, **Gesamtbestand** und die vier optionalen Entitäten genügt ein Schlüssel für **Nur Status**. Die [Anleitung für Home Assistant](home-assistant.md) erklärt Installation, Warnungen und Schlüsselwechsel.
 
 ### Sichern und wiederherstellen
 

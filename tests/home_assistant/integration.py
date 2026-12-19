@@ -74,7 +74,7 @@ class HomeAssistantTest(unittest.IsolatedAsyncioTestCase):
             entity.unique_id.removeprefix(entry.unique_id + "_"): self.hass.states.get(
                 entity.entity_id
             ).state
-            for entity in entities
+            for entity in entities if not entity.disabled
         }
 
     async def test_setup_polling_outage_and_reauth(self):
@@ -98,6 +98,22 @@ class HomeAssistantTest(unittest.IsolatedAsyncioTestCase):
         entry = result["result"]
         await self.hass.async_block_till_done()
         self.assertEqual(entry.state, config_entries.ConfigEntryState.LOADED)
+        self.assertEqual(self.states(entry), {"total_mg": "0.0", "coverage_days": "unknown"})
+        registry = entity_registry.async_get(self.hass)
+        optional = {
+            entity.unique_id.removeprefix(entry.unique_id + "_"): entity
+            for entity in entity_registry.async_entries_for_config_entry(registry, entry.entry_id)
+            if entity.disabled
+        }
+        self.assertEqual(set(optional), {"low_stock_count", "low_stock", "low_coverage", "empty"})
+        for entity in optional.values():
+            self.assertEqual(entity.disabled_by, entity_registry.RegistryEntryDisabler.INTEGRATION)
+            self.assertIsNone(self.hass.states.get(entity.entity_id))
+        # Explicit choices must survive reloads, including existing installations.
+        for entity in optional.values():
+            registry.async_update_entity(entity.entity_id, disabled_by=None)
+        self.assertTrue(await self.hass.config_entries.async_reload(entry.entry_id))
+        await self.hass.async_block_till_done()
         self.assertEqual(
             self.states(entry),
             {

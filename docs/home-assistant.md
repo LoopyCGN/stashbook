@@ -4,19 +4,23 @@
 
 ## Deutsch
 
-Die benutzerdefinierte Integration verbindet **Stashbook ab v1.2.0** mit Home Assistant. Sie wurde mit Home Assistant Core 2026.12.2 getestet. Die sechs Sensoren eines Profils teilen sich eine Statusabfrage pro Minute. Dafür muss Home Assistant die Stashbook-Adresse erreichen können.
+Die benutzerdefinierte Integration verbindet **Stashbook ab v1.2.0** mit Home Assistant. Sie wurde mit Home Assistant Core 2026.12.2 getestet. Ab Integrationsversion 1.2.1 sind bei einer neuen Einrichtung **Reichweite** und **Gesamtbestand** aktiv. Die Integration fragt den Status einmal pro Minute und Profil ab. Dafür muss Home Assistant die Stashbook-Adresse erreichen können.
 
 ### Installation
 
 1. Öffne in Stashbook **Einstellungen → Daten und Sicherheit → REST-API → Home Assistant**. Lade die Integration als ZIP herunter. Die Datei enthält ausschließlich den Integrationscode, die Übersetzungen, das Manifest und die Lizenz.
 2. Entpacke die ZIP-Datei in den [Konfigurationsordner von Home Assistant](https://www.home-assistant.io/docs/configuration/), in dem auch `configuration.yaml` liegt. Prüfe, dass dort `custom_components/stashbook/manifest.json` liegt. Wenn du Portainer verwendest, gehört der Ordner ins Konfigurationsvolume von **Home Assistant**. Starte Home Assistant neu.
 3. Öffne in Stashbook das gewünschte Profil. Wähle **REST-API → Neuer API-Schlüssel**, gib einen Namen ein und lasse die zusätzliche Sortenfreigabe ausgeschaltet. Kopiere den einmal angezeigten Schlüssel. Ein bestehender Leseschlüssel des Profils funktioniert ebenfalls.
-4. Wähle in Home Assistant **Einstellungen → Geräte & Dienste → Integration hinzufügen → Stashbook**. Gib einen Anzeigenamen, die Basisadresse und den Schlüssel ein. Beispiel für die Adresse ist `https://stashbook.example.org`. Lass `/api/v1/status` weg. Bei getrennten Containern zeigt `localhost` auf den Home-Assistant-Container. Verwende die von dort erreichbare Stashbook-Adresse.
+4. Wähle in Home Assistant **Einstellungen → Geräte & Dienste → Integration hinzufügen → Stashbook**. Gib einen Anzeigenamen, die Basisadresse und den Schlüssel ein. Beispiel für die Adresse ist `https://stashbook.example.org`. Lass `/api/v1/status` weg. Bei getrennten Docker-Bridge-Netzen zeigt `localhost` auf den Home-Assistant-Container. Läuft Home Assistant im Host-Netzwerk auf demselben Gerät und ist Stashbook am lokalen Port 8080 erreichbar, verwende `http://127.0.0.1:8080`. Passe den Port an deine Installation an.
 5. Für weitere Profile wiederhole die Schritte 3 und 4 mit eigenen Schlüsseln und unterscheidbaren Anzeigenamen.
 
 Nutze HTTPS mit einem vertrauenswürdigen Zertifikat. HTTP überträgt den Schlüssel im Klartext. Die Integration folgt keinen Weiterleitungen. Gib direkt die Zieladresse an. Home Assistant speichert den Schlüssel und kann die Messwerte im Verlauf aufzeichnen. Berücksichtige das bei gemeinsam genutzten Dashboards und Sicherungen.
 
-### Sensoren und Warnungen
+### Sensoren und optionale Warnungen
+
+Die ZIP v1.2.0 aktiviert alle sechs Entitäten. Ein Update behält deine Auswahl bei. Für eine reduzierte Ansicht öffne in Home Assistant **Einstellungen → Geräte & Dienste → Entitäten**, filtere nach Stashbook und blende die vier optionalen Entitäten aus. So funktionieren direkt darauf eingerichtete Automationen weiter. Bei einer selbst erstellten Dashboard-Karte wählst du nur Reichweite und Gesamtbestand aus.
+
+Bei einer neuen Einrichtung mit der überarbeiteten Integration sind die letzten vier Einträge der Tabelle deaktiviert. Wenn du sie brauchst, öffne das Stashbook-Gerät und aktiviere die gewünschten Entitäten unter „Deaktivierte Entitäten“.
 
 | Sensor | Bedeutung |
 | --- | --- |
@@ -48,7 +52,7 @@ Requires Stashbook v1.2.0 or later. Tested with Home Assistant Core 2026.12.2.
 3. Create a **Status only** API key for the desired Stashbook profile. Copy it when it appears.
 4. In Home Assistant, go to **Settings → Devices & services → Add integration → Stashbook**. Enter a display name, the server’s base URL and the key. Use a trusted HTTPS URL reachable from Home Assistant, without the API path. Repeat for each profile.
 
-The integration checks total stock, days of supply, the number of strains with low stock, low stock, short supply and empty stock once a minute. It never requests strain names. Home Assistant stores the key and may keep sensor history. If a key is revoked, reauthenticate with a new key for the same profile.
+Starting with integration version 1.2.1, new setups show **Days of supply** and **Total stock** by default. You can enable the low-stock count and three alerts on the device page. The v1.2.0 ZIP enabled all six entities. Updates preserve your choices. The integration checks the status once a minute. It never requests strain names. Home Assistant stores the key and may keep sensor history. If a key is revoked, reauthenticate with a new key for the same profile.
 
 ## Español
 
@@ -59,4 +63,4 @@ Requiere Stashbook v1.2.0 o posterior. Probado con Home Assistant Core 2026.12.2
 3. Crea una clave de API de **Solo estado** en el perfil deseado. Cópiala cuando aparezca.
 4. En Home Assistant, abre **Ajustes → Dispositivos y servicios → Añadir integración → Stashbook**. Indica un nombre, la dirección base y la clave. Usa una dirección HTTPS de confianza accesible desde Home Assistant, sin la ruta de la API. Repite el proceso para cada perfil.
 
-La integración consulta cada minuto las existencias totales, los días de suministro, el número de variedades con pocas existencias y las alertas de pocas existencias, pocos días de suministro y existencias agotadas. No solicita nombres de variedades. Home Assistant guarda la clave y puede conservar el historial. Si se revoca una clave, vuelve a autenticarte con otra del mismo perfil.
+Desde la versión 1.2.1 de la integración, las instalaciones nuevas muestran **Días de suministro** y **Existencias totales** de forma predeterminada. Puedes activar el recuento de variedades con pocas existencias y las tres alertas en la página del dispositivo. El ZIP v1.2.0 activaba las seis entidades. Las actualizaciones conservan tu selección. La integración consulta el estado cada minuto. No solicita nombres de variedades. Home Assistant guarda la clave y puede conservar el historial. Si se revoca una clave, vuelve a autenticarte con otra del mismo perfil.

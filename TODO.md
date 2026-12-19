@@ -1,6 +1,6 @@
 # Stashbook – Roadmap und Aufgaben
 
-Stand **v1.2.0**. Die [README](README.md) beschreibt Funktionen und Installation.
+Stand **v1.2.1**. Die [README](README.md) beschreibt Funktionen und Installation.
 
 ## v0.8.0 – Bestand im Alltag
 
@@ -122,6 +122,11 @@ Geprüft mit automatisierten Tests und in Chromium auf dem Desktop und im simuli
 - [x] Gesamtbestand, Reichweite, Anzahl knapper Sorten und drei Warnsignale je Profil bereitstellen. Für alle sechs Sensoren genügt „Nur Status“.
 - [x] Mit Home Assistant Core 2026.12.2 die Einrichtung, Profilprüfung, Aktualisierung, Ausfälle, Schlüsselwechsel und das Entladen der Integration prüfen.
 - [x] **Heute verbraucht** zeigt den Verbrauch seit Mitternacht nach Gerätezeit. Alle fünf Kennzahlen teilen sich die gesamte Breite des Banners.
+
+## v1.2.1 – Home Assistant und Installation
+
+- [x] Bei neuen Einrichtungen nur Reichweite und Gesamtbestand aktivieren. Die vier zusätzlichen Entitäten bleiben optional. Bestehende Einstellungen bleiben erhalten.
+- [x] Einrichtung der ZIP v1.2.0 mit Home Assistant Container und Stashbook auf demselben Raspberry Pi über Portainer erprobt.
 
 ### Praxistests nach v1.2
 

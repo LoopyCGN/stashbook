@@ -10,7 +10,10 @@ from . import StashbookEntity
 
 ALERTS = tuple(
     BinarySensorEntityDescription(
-        key=key, translation_key=key, device_class=BinarySensorDeviceClass.PROBLEM
+        key=key,
+        translation_key=key,
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        entity_registry_enabled_default=False,
     )
     for key in ("low_stock", "low_coverage", "empty")
 )

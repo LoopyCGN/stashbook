@@ -18,7 +18,7 @@ import backups
 from i18n import translate as tr
 import transfers
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 REPOSITORY = "LoopyCGN/stashbook"
 
 

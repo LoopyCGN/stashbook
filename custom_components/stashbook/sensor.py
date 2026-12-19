@@ -27,6 +27,7 @@ SENSORS = (
         key="low_stock_count",
         translation_key="low_stock_count",
         icon="mdi:counter",
+        entity_registry_enabled_default=False,
     ),
 )
 
